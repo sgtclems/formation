@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les bases de Word</title>
+<style>
+:root{--dl:#c2410c;--dl-soft:#ffedd5;--bg:#f5f7fb;--card:#fff;--ink:#1f2328;--muted:#5f6670;--line:#d6dbe5;--accent:#2b579a;--accent-2:#3d6fc0;--accent-soft:#e4ecf8;--warn:#9a5b00;--warn-soft:#fdf1dc;--ok:#1d6f42;--ok-soft:#e3f1e8;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dl:#fb923c;--dl-soft:#3a2412;--bg:#15181d;--card:#1e2228;--ink:#e8e6e1;--muted:#a3a8ae;--line:#333a44;--accent:#7fa8e8;--accent-2:#6b97dc;--accent-soft:#1c2a40;--warn:#f0b35a;--warn-soft:#3a2c14;--ok:#5cc98a;--ok-soft:#1c3326;}}
+:root[data-theme="dark"]{--dl:#fb923c;--dl-soft:#3a2412;--bg:#15181d;--card:#1e2228;--ink:#e8e6e1;--muted:#a3a8ae;--line:#333a44;--accent:#7fa8e8;--accent-2:#6b97dc;--accent-soft:#1c2a40;--warn:#f0b35a;--warn-soft:#3a2c14;--ok:#5cc98a;--ok-soft:#1c3326;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Calibri,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{border-left:6px solid var(--accent);padding:2px 0 2px 14px}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+h1{margin:2px 0 0;font-size:25px;line-height:1.2}
+.sub{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:4px;box-shadow:inset 0 -2px 0 var(--line);margin-bottom:18px;flex-wrap:wrap}
+.tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 16px;font:600 15px/1.2 inherit;font-family:inherit;color:var(--muted);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .count{font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:1px 8px}
+.panel[hidden]{display:none}
+section,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:6px 11px;font:600 13px/1.2 inherit;font-family:inherit;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.muted{color:var(--muted)}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:middle}
+th{background:var(--accent-soft);font-size:13px}
+td.n{width:36px;text-align:right;color:var(--muted)}
+td.c,th.c{text-align:center;width:78px}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;cursor:pointer;margin:0}
+tr.present td.name{font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;margin-left:6px;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.scroll{overflow-x:auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--bg);border-radius:8px;padding:6px 12px;font-size:13px}
+.stat b{font-size:16px;color:var(--accent)}
+.progress-wrap{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px;margin-bottom:6px}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:9px;transition:width .35s ease}
+.bar.small{height:7px;margin:6px 0 2px}
+.progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}
+.progress-head strong{font-size:20px;color:var(--accent)}
+.halves{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.half{font-size:12px;color:var(--muted)}
+.half b{color:var(--ink);font-size:12.5px}
+@media (max-width:640px){.halves{grid-template-columns:repeat(2,1fr)}}
+.cnfpt{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cnfpt .box{background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px}
+.cnfpt .box b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.cnfpt ul{margin:4px 0 0;padding-left:18px}
+.daycols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:10px 0 18px}
+.daycols>.bloc{min-width:0}
+@media (max-width:700px){.daycols{grid-template-columns:1fr}}
+.exbtn{align-self:flex-start;margin:auto 0 10px;font-size:12.5px;padding:5px 10px}
+.exbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.bloc .ex[hidden]{display:none}
+.eval{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:auto 0 0;padding:10px;border:1px solid var(--accent);border-radius:8px;background:var(--card)}
+.eval .qr{width:96px;height:96px;flex:none;cursor:zoom-in;border-radius:4px;overflow:hidden}
+.eval .qr svg,.qrbig svg{display:block;width:100%;height:100%}
+.eval a.go{display:inline-block;padding:7px 12px;border-radius:7px;background:var(--accent);color:var(--card);text-decoration:none;font-weight:700;font-size:13.5px}
+.eval .url{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted);margin-top:6px;word-break:break-all}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;cursor:zoom-out}
+.overlay[hidden]{display:none}
+.qrbig{width:min(70vh,85vw);height:min(70vh,85vw);border-radius:8px;overflow:hidden}
+.overlay p{color:#fff;font:600 20px/1.3 "Segoe UI",sans-serif;margin:0;text-align:center}
+.bloc .exbtn~.file{margin-top:0}
+.file a.corr{display:none}
+.corr-all{display:none;text-decoration:none;color:var(--dl);border-color:var(--dl);font-size:12.5px;padding:5px 10px}
+body.show-corr .corr-all{display:inline-block}
+.corr-all:hover{background:var(--dl-soft)}
+.dlpdf{text-decoration:none;color:var(--accent);border-color:var(--accent)}
+.dlpdf:hover{background:var(--accent-soft)}
+body.show-corr .file a.corr{display:inline-block}
+.hdr-right{display:flex;align-items:center;gap:14px}
+.sw{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none;opacity:.75}
+.sw:hover{opacity:1}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .track{width:28px;height:16px;border-radius:9px;background:var(--line);position:relative;transition:background .2s}
+.sw .track::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--card);transition:transform .2s}
+.sw input:checked+.track{background:var(--dl)}
+.sw input:checked+.track::after{transform:translateX(12px)}
+.sw input:focus-visible+.track{outline:2px solid var(--accent);outline-offset:2px}
+.daylabel{font-weight:700;font-size:15px;margin:8px 0 0;color:var(--muted);display:flex;align-items:baseline;gap:10px}
+.daylabel small{font-weight:600;font-size:12px}
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;transition:border-color .2s,background .2s}
+.bloc.seen{border-color:var(--accent);background:linear-gradient(0deg,var(--accent-soft),var(--card) 55%)}
+.bloc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.bloc .code{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.bloc h3{margin:2px 0 6px;font-size:18px;line-height:1.25}
+.seen-btn{display:flex;align-items:center;gap:7px;flex:none;border:1px solid var(--line);border-radius:18px;padding:4px 11px 4px 8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;background:var(--card);user-select:none}
+.seen-btn input{width:16px;height:16px}
+.bloc.seen .seen-btn{border-color:var(--accent);color:var(--accent)}
+.ref{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ref span{font-size:11.5px;border-radius:10px;padding:1px 8px;border:1px solid var(--accent);color:var(--accent)}
+.ref span.prat{border-color:var(--warn);color:var(--warn)}
+.bloc ul{margin:0 0 10px;padding-left:18px}
+.bloc li{margin:3px 0}
+.bloc .when{font-size:12px;color:var(--accent);font-weight:600;min-height:16px}
+.bloc .ex{margin:2px 0 10px;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:13.5px}
+.bloc .ex b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.bloc .ex ol{margin:0;padding-left:18px}
+.file{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}
+.file a{font-family:Consolas,monospace;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:6px;padding:2px 8px;font-size:12.5px}
+.file a:hover{background:var(--accent-soft)}
+.file a.corr{color:var(--dl);border-color:var(--dl);font-weight:600}
+.file a.corr::before{content:'✓ '}
+.file a.corr:hover{background:var(--dl-soft)}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px;line-height:1.6}
+footer a{color:inherit}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--bg);font:600 12.5px/1.5 Consolas,monospace;text-align:center;color:var(--ink)}
+.plus{color:var(--muted);margin:0 3px}
+#kbd-table td{vertical-align:middle}
+#kbd-table td.k{white-space:nowrap;width:1%}
+#kbd-table td.cat{background:var(--accent-soft);font-weight:700;color:var(--accent);font-size:13px;letter-spacing:.03em;text-transform:uppercase}
+#kbd-table tr.lvl td.cat{background:var(--accent);color:var(--card);font-size:14px}
+.search{flex:1;min-width:220px;max-width:420px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.lvlbtns{display:flex;gap:6px;flex-wrap:wrap}
+.lvlbtns .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+td.empty{text-align:center;color:var(--muted)}
+.prompt{position:relative;margin:6px 0;padding:10px 12px 10px 12px;border-left:4px solid var(--accent);background:var(--card);border-radius:6px;font-size:13.5px;font-style:italic}
+.prompt button{float:right;margin:-2px 0 4px 8px;font-style:normal}
+.tip{margin:4px 0 10px;padding:8px 12px;border-radius:8px;background:var(--warn-soft);color:var(--ink);font-size:13px}
+.tip b{color:var(--warn)}
+.bloc .todo{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+@media print{.tabs,.toolbar .btn{display:none}.panel[hidden]{display:block}section,.card{break-inside:avoid}.progress-wrap{position:static}body{background:#fff}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <div class="kicker">Formation CNFPT · Stage T2JCS</div>
+    <h1>Les bases de Word</h1>
+    <div class="sub">2 jours · Intervenant : Sébastien CLÉMENT</div>
+  </div>
+  <div class="hdr-right">
+    <a class="btn corr-all" href="Corriges/Corriges_Word.zip" download title="Tous les corrigés en un fichier .zip">⬇ Tous les corrigés</a>
+    <label class="sw" title="Afficher ou masquer les corrigés"><input type="checkbox" id="corr-sw"><span class="track"></span>Corrigés</label>
+    <button class="btn" id="theme" type="button" title="Changer de thème">◐ Thème</button>
+  </div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="tab-prog" aria-controls="p-prog" aria-selected="true">Programme <span class="count" id="c-prog">0/8</span></button>
+  <button class="tab" role="tab" id="tab-kbd" aria-controls="p-kbd" aria-selected="false" tabindex="-1">Raccourcis clavier</button>
+</div>
+
+<!-- PROGRAMME -->
+<div class="panel" id="p-prog" role="tabpanel" aria-labelledby="tab-prog">
+  <div class="progress-wrap">
+    <div class="card" style="margin-bottom:0">
+      <div class="progress-head"><span>Compétences vues</span><span><strong id="pct">0 %</strong> <span class="muted" id="pct-n"></span></span></div>
+      <div class="bar"><i id="bar-all"></i></div>
+      <div class="halves" id="halves"></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Attendus de la formation : <a href="https://www.cnfpt.fr/rechercher-formation/detail/2h-8lrt-P-1lgc5ng-1motan0" target="_blank" rel="noopener" style="color:var(--accent);font:inherit">Les bases de Word (T2JCS)</a></h2>
+    <div class="cnfpt">
+      <div class="box"><b>Objectifs</b><ul><li>Gérer l'organisation de base de son poste de travail sous Windows.</li><li>Acquérir les bases du logiciel Word pour réaliser et imprimer des courriers, des notes et des documents.</li></ul></div>
+      <div class="box"><b>Public visé</b>Utilisateurs et utilisatrices débutants avec le traitement de texte.<br><b style="margin-top:8px">Pré-requis</b>Avoir suivi « Découverte des outils informatiques et numériques » ou connaître les bases de l'utilisation d'un ordinateur.</div>
+      <div class="box"><b>Format</b>2 jours · présentiel · « Fondamentaux du métier » · domaine Approches fondamentales<br><b style="margin-top:8px">Méthodes pédagogiques</b>Présentation de notions et exercices pratiques.</div>
+    </div>
+    <p class="note">Chaque bloc résume les points du contenu CNFPT (détail complet sur la fiche). Les fichiers d'exercice sont des <strong>documents Word (.docx)</strong> : clic pour les télécharger, ou clic droit › <em>Enregistrer le lien sous</em> pour choisir le dossier. Si Word affiche un bandeau jaune, cliquez sur <em>Activer la modification</em>. Toutes les données sont fictives (commune imaginaire de Clairbois). Le découpage par demi-journée est indicatif.</p>
+  </section>
+
+  <div id="plan"></div>
+  <div class="toolbar" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-reset="prog" type="button">Réinitialiser la progression</button></div>
+</div>
+
+<!-- RACCOURCIS -->
+<div class="panel" id="p-kbd" role="tabpanel" aria-labelledby="tab-kbd" hidden>
+  <section>
+    <div class="toolbar">
+      <input class="search" id="kbd-search" type="search" placeholder="Rechercher : enregistrer, gras, saut de page…" aria-label="Rechercher un raccourci">
+      <a class="btn dlpdf" href="Raccourcis_Word.pdf" download>⬇ Mémo PDF à imprimer</a>
+      <div class="lvlbtns"><button class="btn" type="button" data-lvl="all" aria-pressed="true">Tous</button><button class="btn" type="button" data-lvl="0" aria-pressed="false">Utiles</button><button class="btn" type="button" data-lvl="1" aria-pressed="false">Pour aller plus loin</button></div>
+    </div>
+    <p class="muted" id="kbd-count" style="margin:0 0 8px;font-size:13px"></p>
+    <div class="scroll">
+      <table id="kbd-table">
+        <thead><tr><th>Raccourci</th><th>Fonction</th><th>Exemple d'utilisation</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Astuce : survolez un bouton du ruban avec la souris, l'infobulle affiche son raccourci. Les raccourcis peuvent varier selon la langue de Word : c'est l'infobulle qui fait foi. Sur Mac, remplacez généralement <kbd>Ctrl</kbd> par <kbd>Cmd</kbd>.</p>
+  </section>
+</div>
+<footer>Supports, exercices, jeux de données et illustrations : © 2026 Sébastien Clément – licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (attribution, pas d'utilisation commerciale, partage dans les mêmes conditions). Données fictives.<br>Objectifs et contenu du programme : fiche CNFPT « Les bases de Word » (T2JCS), non couverts par cette licence.</footer>
+</main>
+<div class="overlay" id="qr-overlay" hidden><div class="qrbig"><svg viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="QR code du questionnaire"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM10,2h1v1h-1zM13,2h1v1h-1zM14,2h1v1h-1zM15,2h1v1h-1zM16,2h1v1h-1zM18,2h1v1h-1zM22,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM11,3h1v1h-1zM12,3h1v1h-1zM14,3h1v1h-1zM15,3h1v1h-1zM16,3h1v1h-1zM17,3h1v1h-1zM19,3h1v1h-1zM20,3h1v1h-1zM21,3h1v1h-1zM22,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM12,4h1v1h-1zM13,4h1v1h-1zM16,4h1v1h-1zM19,4h1v1h-1zM21,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM18,5h1v1h-1zM21,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM13,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM11,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM10,9h1v1h-1zM11,9h1v1h-1zM12,9h1v1h-1zM13,9h1v1h-1zM15,9h1v1h-1zM17,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM2,10h1v1h-1zM6,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM15,10h1v1h-1zM17,10h1v1h-1zM18,10h1v1h-1zM21,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM26,10h1v1h-1zM27,10h1v1h-1zM30,10h1v1h-1zM2,11h1v1h-1zM3,11h1v1h-1zM6,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM13,11h1v1h-1zM15,11h1v1h-1zM16,11h1v1h-1zM17,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM23,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM27,11h1v1h-1zM28,11h1v1h-1zM29,11h1v1h-1zM30,11h1v1h-1zM2,12h1v1h-1zM3,12h1v1h-1zM4,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM13,12h1v1h-1zM14,12h1v1h-1zM17,12h1v1h-1zM19,12h1v1h-1zM20,12h1v1h-1zM23,12h1v1h-1zM24,12h1v1h-1zM30,12h1v1h-1zM2,13h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM12,13h1v1h-1zM14,13h1v1h-1zM16,13h1v1h-1zM17,13h1v1h-1zM18,13h1v1h-1zM19,13h1v1h-1zM26,13h1v1h-1zM27,13h1v1h-1zM29,13h1v1h-1zM30,13h1v1h-1zM2,14h1v1h-1zM3,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM13,14h1v1h-1zM15,14h1v1h-1zM16,14h1v1h-1zM21,14h1v1h-1zM29,14h1v1h-1zM4,15h1v1h-1zM7,15h1v1h-1zM9,15h1v1h-1zM12,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM21,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM27,15h1v1h-1zM28,15h1v1h-1zM29,15h1v1h-1zM30,15h1v1h-1zM2,16h1v1h-1zM3,16h1v1h-1zM7,16h1v1h-1zM8,16h1v1h-1zM12,16h1v1h-1zM13,16h1v1h-1zM15,16h1v1h-1zM16,16h1v1h-1zM17,16h1v1h-1zM20,16h1v1h-1zM25,16h1v1h-1zM26,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM30,16h1v1h-1zM4,17h1v1h-1zM5,17h1v1h-1zM7,17h1v1h-1zM15,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM23,17h1v1h-1zM25,17h1v1h-1zM29,17h1v1h-1zM30,17h1v1h-1zM2,18h1v1h-1zM3,18h1v1h-1zM5,18h1v1h-1zM6,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM12,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM17,18h1v1h-1zM19,18h1v1h-1zM20,18h1v1h-1zM21,18h1v1h-1zM23,18h1v1h-1zM25,18h1v1h-1zM29,18h1v1h-1zM2,19h1v1h-1zM3,19h1v1h-1zM6,19h1v1h-1zM10,19h1v1h-1zM11,19h1v1h-1zM12,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM21,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM26,19h1v1h-1zM27,19h1v1h-1zM29,19h1v1h-1zM30,19h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM8,20h1v1h-1zM9,20h1v1h-1zM10,20h1v1h-1zM11,20h1v1h-1zM12,20h1v1h-1zM13,20h1v1h-1zM17,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM22,20h1v1h-1zM24,20h1v1h-1zM26,20h1v1h-1zM28,20h1v1h-1zM30,20h1v1h-1zM4,21h1v1h-1zM5,21h1v1h-1zM6,21h1v1h-1zM7,21h1v1h-1zM10,21h1v1h-1zM13,21h1v1h-1zM14,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM19,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM26,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM2,22h1v1h-1zM3,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM11,22h1v1h-1zM13,22h1v1h-1zM15,22h1v1h-1zM16,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM27,22h1v1h-1zM30,22h1v1h-1zM10,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM18,23h1v1h-1zM20,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM30,23h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM14,24h1v1h-1zM15,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM20,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM30,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM11,25h1v1h-1zM12,25h1v1h-1zM13,25h1v1h-1zM15,25h1v1h-1zM17,25h1v1h-1zM19,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM2,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM12,26h1v1h-1zM13,26h1v1h-1zM14,26h1v1h-1zM15,26h1v1h-1zM18,26h1v1h-1zM21,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM2,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM11,27h1v1h-1zM13,27h1v1h-1zM16,27h1v1h-1zM17,27h1v1h-1zM18,27h1v1h-1zM20,27h1v1h-1zM22,27h1v1h-1zM23,27h1v1h-1zM30,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM19,28h1v1h-1zM20,28h1v1h-1zM21,28h1v1h-1zM23,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM11,29h1v1h-1zM12,29h1v1h-1zM13,29h1v1h-1zM14,29h1v1h-1zM17,29h1v1h-1zM18,29h1v1h-1zM19,29h1v1h-1zM20,29h1v1h-1zM22,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM27,29h1v1h-1zM29,29h1v1h-1zM30,29h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM11,30h1v1h-1zM12,30h1v1h-1zM13,30h1v1h-1zM14,30h1v1h-1zM17,30h1v1h-1zM18,30h1v1h-1zM19,30h1v1h-1zM20,30h1v1h-1zM22,30h1v1h-1zM25,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM29,30h1v1h-1z"/></svg></div><p>Questionnaire d'évaluation<br><span style="font-weight:400;font-size:16px">forms.gle/PPWj23DW5fE9uUoa8</span></p></div>
+
+<script>
+(function(){
+var KEY='word-bases-public';
+var state={pres:{},blocks:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);state.pres=o.pres||{};state.blocks=o.blocks||{};}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+
+/* thème */
+var root=document.documentElement;
+try{var th=localStorage.getItem(KEY+'-theme');if(th)root.setAttribute('data-theme',th);}catch(e){}
+document.getElementById('theme').onclick=function(){
+  var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  var nx=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nx);try{localStorage.setItem(KEY+'-theme',nx);}catch(e){}
+};
+
+
+/* blocs (contenu CNFPT) */
+var D='Jeux_de_donnees/';
+var CORR={b1:'B1_Dossier_range_CORRIGE.zip',b2:'B2_Saisie_Correction_CORRIGE.docx',b3:'B3_Mise_en_forme_CORRIGE.docx',b4:'B4_Courrier_CORRIGE.docx',b5:'B5_Impression_CORRIGE.docx',b6:'B6_Tableaux_CORRIGE.docx',b7:'B7_Images_CORRIGE.docx'};
+var BLOCS=[
+ {id:'b1',half:'j1m',code:'Bloc 1',title:'Organiser son poste Windows',ref:['Objectif CNFPT'],
+  pts:["Dossiers et fichiers sous Windows"],
+  files:[['B1_Dossier_en_vrac.zip','zip']],
+  ex:["Télécharger le fichier, puis l'extraire (clic droit › Extraire tout)","Créer un dossier « Formation Word » et des sous-dossiers : Courriers, Photos, Tableaux, Notes","Ranger chaque fichier dans le bon dossier","Renommer les fichiers aux noms peu clairs (Document1, IMG_…)","Supprimer le doublon, puis le récupérer dans la Corbeille"]},
+ {id:'b2',half:'j1m',code:'Bloc 2',title:"Les bases de l'utilisation de Word",ref:['Contenu CNFPT'],
+  pts:["Saisir, corriger","Déplacer, copier","Enregistrer"],
+  files:[['B2_Saisie_Correction.docx','docx']],
+  ex:["Corriger la faute répétée sur tout le document (Accueil › Remplacer)","Remettre le paragraphe de remerciement à la fin (couper / coller)","Supprimer la phrase en double","Compléter les « Horaires habituels » en copiant les horaires de rentrée","Enregistrer le document dans le dossier « Formation Word »"]},
+ {id:'b3',half:'j1a',code:'Bloc 3',title:'La mise en forme du document',ref:['Contenu CNFPT'],
+  pts:["Page : marges, orientation","Caractères : gras, italique, souligné…","Paragraphes : alignement, retrait…"],
+  files:[['B3_Mise_en_forme.docx','docx']],
+  ex:["Régler les marges, essayer l'orientation paysage puis revenir en portrait","Mettre en valeur le titre et les intertitres (taille, gras, couleur)","Passer en exposant : 1er, 2e, m2","Aligner, ajouter retraits et espacements avant/après","Transformer les contacts et les règles en listes à puces"]},
+ {id:'b4',half:'j1a',code:'Bloc 4',title:"Créer un courrier",ref:['Contenu CNFPT'],
+  pts:["Structure d'un courrier"],
+  files:[['B4_Courrier.docx','docx']],
+  ex:["Remettre les éléments du courrier dans l'ordre : expéditeur, destinataire, lieu et date, références, objet, appel, corps, formule de politesse, signature","Placer le bloc destinataire à droite (retrait)","Compléter la date","Mettre en forme l'objet et la signature"]},
+ {id:'b5',half:'j2m',code:'Bloc 5',title:"L'impression",ref:['Contenu CNFPT'],
+  pts:["Aperçu avant impression","Saut de page","En-tête, pied de page","Numéros de page"],
+  files:[['B5_Impression.docx','docx']],
+  ex:["Mettre en forme titres, chapitres et articles","Commencer chaque chapitre sur une nouvelle page (saut de page)","En-tête : nom de la commune ; pied de page : « Page X sur Y »","Vérifier le résultat dans l'aperçu avant impression","Bonus : imprimer uniquement le chapitre 3"]},
+ {id:'b6',half:'j2m',code:'Bloc 6',title:'Les tableaux',ref:['Contenu CNFPT'],
+  pts:["Créer un tableau","Supprimer lignes, colonnes","Fusionner, fractionner"],
+  files:[['B6_Tableaux.docx','docx']],
+  ex:["Convertir les tarifs en tableau (Insertion › Tableau › Convertir le texte en tableau)","Créer le tableau des permanences : jours en lignes, matin / après-midi en colonnes","Inventaire : supprimer la ligne vide et la colonne vide, fusionner les deux cellules « Matériel »","Fiche contact : fractionner « Téléphone et courriel » en deux cellules","Mettre en forme les tableaux (bordures, en-têtes, alignements)"]},
+ {id:'b7',half:'j2a',code:'Bloc 7',title:'Les images',ref:['Contenu CNFPT'],
+  pts:["Insérer une image","Positionner, redimensionner"],
+  files:[['B7_Images.docx','docx'],['B7_logo_Clairbois.png','png'],['B7_sapin.png','png'],['B7_chalets.png','png']],
+  ex:["Télécharger les images (clic droit › Enregistrer l'image sous)","Réaliser l'affiche du marché de Noël sur une page","Insérer le logo en haut, le redimensionner et le placer à gauche du titre","Insérer une illustration et l'habiller avec le texte (Habillage)","Bonus : passer l'affiche en paysage"]},
+ {id:'b8',half:'j2a',code:'Clôture',title:'Bilan et évaluation',ref:[],
+  pts:["Questions, atelier libre","Tour de table","Évaluation à chaud"],noTodo:true,ev:true}
+];
+var HALVES=[{k:'j1m',l:'Jour 1 matin'},{k:'j1a',l:'Jour 1 après-midi'},{k:'j2m',l:'Jour 2 matin'},{k:'j2a',l:'Jour 2 après-midi'}];
+var DAYS=[{l:'Jour 1',h:['j1m','j1a']},{l:'Jour 2',h:['j2m','j2a']}];
+var SLOTL={j1m:'lun. matin',j1a:'lun. après-midi',j2m:'mar. matin',j2a:'mar. après-midi'};
+var plan=document.getElementById('plan'),halves=document.getElementById('halves'),nodes={};
+HALVES.forEach(function(h){halves.append(el('div','half','<b>'+h.l+'</b><div class="bar small"><i id="hbar-'+h.k+'"></i></div><span id="hcnt-'+h.k+'"></span>'));});
+DAYS.forEach(function(dy){
+  plan.append(el('div','daylabel',dy.l+' <small>découpage indicatif</small>'));
+  var dc=el('div','daycols');plan.append(dc);
+  BLOCS.filter(function(b){return dy.h.indexOf(b.half)>-1;}).forEach(function(b,idx){
+    var c=el('div','bloc'),top=el('div','top'),t=el('div');
+    t.append(el('div','code',b.code+' · '+(b.half.indexOf('m')>-1?'matin':'après-midi')));var h3=el('h3');h3.textContent=b.title;t.append(h3);
+    var lab=el('label','seen-btn'),cb=el('input');cb.type='checkbox';lab.append(cb,document.createTextNode('Vu'));
+    cb.onchange=function(){state.blocks[b.id]=cb.checked?{at:Date.now()}:null;save();renderProg();};
+    top.append(t,lab);c.append(top);
+    if(b.ref.length){var rf=el('div','ref');b.ref.forEach(function(r){rf.append(el('span',null,r));});c.append(rf);}
+    var ul=el('ul');b.pts.forEach(function(x){var li=el('li');li.textContent=x;ul.append(li);});c.append(ul);
+    var w=el('div','when');c.append(w);
+    if(b.ev){var EV='https://forms.gle/PPWj23DW5fE9uUoa8';var ev=el('div','eval');var q=el('div','qr',document.querySelector('#qr-overlay .qrbig').innerHTML);q.title='Afficher en grand';
+      q.onclick=function(){document.getElementById('qr-overlay').hidden=false;};
+      ev.append(q,el('div',null,'<a class="go" href="'+EV+'" target="_blank" rel="noopener">Répondre au questionnaire</a><div class="url">forms.gle/PPWj23DW5fE9uUoa8</div><div class="url">Cliquer sur le QR code pour l\'agrandir</div>'));c.append(ev);}
+    if(b.tip)c.append(el('div','tip',b.tip));
+    if(b.prompts){var pw=el('div','ex','<b>Consignes à donner à l\'IA (à copier)</b>');b.prompts.forEach(function(pr){var d=el('div','prompt');var cp=el('button','btn','Copier');cp.type='button';
+      cp.onclick=function(){var t=pr[1];function ok(){cp.textContent='Copié ✓';setTimeout(function(){cp.textContent='Copier';},1500);}
+        if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){});}else{var ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}ta.remove();}};
+      d.append(cp);var lb=el('strong');lb.textContent=pr[0]+' : ';lb.style.fontStyle='normal';d.append(lb,document.createTextNode('« '+pr[1]+' »'));pw.append(d);});
+      pw.append(el('div',null,'<span style="font-size:12.5px;color:var(--muted)">Outil : <a href="https://chat.mistral.ai" target="_blank" rel="noopener">chat.mistral.ai</a> (compte gratuit nécessaire) ou l\'assistant IA proposé sur votre poste.</span>'));c.append(pw);}
+    var ex=null;if(b.ex){ex=el('div','ex','<b>Exercices</b>');var ol=el('ol');b.ex.forEach(function(x){var li=el('li');li.textContent=x;ol.append(li);});ex.append(ol);ex.hidden=true;
+      var tg=el('button','btn exbtn','Voir l\'exercice ▾');tg.type='button';tg.setAttribute('aria-expanded','false');
+      (function(ex,tg){tg.onclick=function(){var open=ex.hidden;ex.hidden=!open;tg.setAttribute('aria-expanded',String(open));tg.textContent=open?'Masquer l\'exercice ▴':'Voir l\'exercice ▾';};})(ex,tg);
+      c.append(tg,ex);}
+    if(b.files){var f=el('div','file','Fichiers :');b.files.forEach(function(x){var a=el('a');a.href=D+x[0];a.textContent=x[0];a.setAttribute('download','');f.append(a);});
+      if(CORR[b.id]){var a2=el('a','corr');a2.href='Corriges/'+CORR[b.id];a2.textContent='Corrigé';a2.title=CORR[b.id];a2.setAttribute('download','');f.append(a2);}c.append(f);}
+    dc.append(c);nodes[b.id]={c:c,cb:cb,w:w,ex:ex};
+  });
+});
+function renderProg(){
+  var done=0;
+  BLOCS.forEach(function(b){var v=state.blocks[b.id],n=nodes[b.id];n.cb.checked=!!v;n.c.classList.toggle('seen',!!v);if(v)done++;
+    if(v){var d=new Date(v.at);n.w.textContent='✓ vu le '+d.toLocaleDateString('fr-FR')+' à '+d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0');}else n.w.textContent='';});
+  var p=Math.round(done/BLOCS.length*100);
+  document.getElementById('bar-all').style.width=p+'%';document.getElementById('pct').textContent=p+' %';
+  document.getElementById('pct-n').textContent='('+done+' / '+BLOCS.length+' blocs)';document.getElementById('c-prog').textContent=done+'/'+BLOCS.length;
+  HALVES.forEach(function(h){var bs=BLOCS.filter(function(b){return b.half===h.k;});var n=bs.filter(function(b){return state.blocks[b.id];}).length;
+    document.getElementById('hbar-'+h.k).style.width=Math.round(n/bs.length*100)+'%';document.getElementById('hcnt-'+h.k).textContent=n+'/'+bs.length+' blocs';});
+}
+renderProg();
+
+/* même hauteur de base pour tous les blocs (exercices repliés) */
+function equalize(){var ids=Object.keys(nodes),max=0;
+  ids.forEach(function(k){nodes[k].c.style.minHeight='';});
+  if(window.innerWidth<=700)return;
+  ids.forEach(function(k){var n=nodes[k],h=n.c.offsetHeight-((n.ex&&!n.ex.hidden)?n.ex.offsetHeight:0);if(h>max)max=h;});
+  ids.forEach(function(k){nodes[k].c.style.minHeight=max+'px';});}
+equalize();window.addEventListener('resize',equalize);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(equalize);
+
+document.getElementById('qr-overlay').onclick=function(){this.hidden=true;};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('qr-overlay').hidden=true;});
+
+/* interrupteur des corrigés */
+var sw=document.getElementById('corr-sw');
+try{sw.checked=localStorage.getItem(KEY+'-corr')==='1';}catch(e){}
+function applyCorr(){document.body.classList.toggle('show-corr',sw.checked);try{localStorage.setItem(KEY+'-corr',sw.checked?'1':'0');}catch(e){}}
+sw.onchange=applyCorr;applyCorr();
+
+/* onglets */
+var tabs=[].slice.call(document.querySelectorAll('.tab'));
+function show(t){tabs.forEach(function(b){var on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on;});try{localStorage.setItem(KEY+'-tab',t.id);}catch(e){}if(t.id==='tab-prog'&&typeof equalize==='function')equalize();}
+tabs.forEach(function(b,i){b.onclick=function(){show(b);};b.onkeydown=function(e){var j=null;if(e.key==='ArrowRight')j=(i+1)%tabs.length;if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;if(j!==null){tabs[j].focus();show(tabs[j]);}};});
+try{var lt=localStorage.getItem(KEY+'-tab');if(lt&&document.getElementById(lt))show(document.getElementById(lt));}catch(e){}
+
+/* raccourcis Word (Windows, Word en français) */
+function kbdHtml(s){return s.split(' / ').map(function(alt){return alt.split('+').map(function(x){return '<kbd>'+x+'</kbd>';}).join('<span class="plus">+</span>');}).join(' <span class="muted">ou</span> ');}
+var KBD=[
+ ["Utiles",[
+  ["Fichier",[
+   ["Ctrl+S","Enregistrer","Enregistrer régulièrement pendant la saisie"],
+   ["Ctrl+P","Imprimer / aperçu","Vérifier la mise en page avant d'imprimer"]]],
+  ["Édition",[
+   ["Ctrl+Z","Annuler","Revenir sur une erreur de frappe ou de mise en forme"],
+   ["Ctrl+C","Copier","Dupliquer les horaires pour les coller ailleurs"],
+   ["Ctrl+X","Couper","Déplacer un paragraphe mal placé"],
+   ["Ctrl+V","Coller","Insérer le texte copié ou coupé"],
+   ["Ctrl+F","Rechercher","Retrouver un mot dans un long document"],
+   ["Ctrl+H","Remplacer","Corriger en une fois une faute répétée"]]],
+  ["Se déplacer",[
+   ["Ctrl+←→","Mot par mot","Aller au début du mot suivant sans la souris"],
+   ["Ctrl+↑↓","Paragraphe par paragraphe","Passer d'un article à l'autre du règlement"],
+   ["Origine / Fin","Début / fin de ligne","Ajouter un mot en fin de ligne"],
+   ["Ctrl+Origine","Début du document","Revenir au titre après une longue saisie"],
+   ["Ctrl+Fin","Fin du document","Aller directement à la signature"]]],
+  ["Sélectionner",[
+   ["Double-clic","Sélectionner un mot","Mettre un seul mot en gras"],
+   ["Triple-clic","Sélectionner un paragraphe","Mettre en forme tout un paragraphe"],
+   ["Ctrl+clic","Sélectionner une phrase","Supprimer la phrase en double"],
+   ["Maj+←→↑↓","Étendre la sélection","Sélectionner quelques lettres ou lignes"],
+   ["Ctrl+Maj+←→","Sélectionner mot par mot","Sélectionner un groupe de mots précis"],
+   ["Ctrl+A","Tout sélectionner","Changer la police de tout le document"]]],
+  ["Mettre en forme",[
+   ["Ctrl+G","Gras","Mettre en valeur l'objet d'un courrier"],
+   ["Ctrl+Espace","Supprimer la mise en forme des caractères","Repartir d'un texte « propre » après un collage"],
+   ["Maj+F3","Changer la casse","Passer un nom de MAJUSCULES en minuscules, ou l'inverse"]]]]],
+ ["Pour aller plus loin",[
+  ["Mise en forme avancée",[
+   ["Ctrl+Q","Supprimer la mise en forme du paragraphe","Annuler retraits et espacements d'un coup"],
+   ["Ctrl+Maj+Espace","Espace insécable","Empêcher « 14 » et « h » de se séparer en fin de ligne"]]],
+  ["Gagner du temps",[
+   ["=rand(3,4)+Entrée","Générer du texte d'exemple","Remplir une page vide pour s'entraîner (3 paragraphes de 4 phrases)"],
+   ["=lorem(2,3)+Entrée","Générer du faux texte latin","Tester une mise en page sans se laisser distraire par le texte (2 paragraphes de 3 phrases)"]]],
+  ["Windows",[
+   ["Win+E","Explorateur de fichiers","Ranger ses documents (bloc 1)"],
+   ["Win+V","Historique du presse-papiers","Recoller un texte copié plus tôt"],
+   ["Win+H","Dictée vocale","Dicter un texte au lieu de le taper"],
+   ["Win+Maj+S","Capture d'écran","Capturer une zone de l'écran pour l'insérer dans Word"],
+   ["Alt+Tab","Passer d'une fenêtre à l'autre","Passer de l'explorateur de fichiers à Word"],
+   ["Alt+144","É majuscule (pavé numérique)","Écrire « ÉTAT CIVIL » correctement accentué"],
+   ["Alt+183","À majuscule (pavé numérique)","Écrire « À L'ATTENTION DE » correctement accentué"]]]]]
+];
+var kb=document.querySelector('#kbd-table tbody'),rows=[],lvl='all';
+KBD.forEach(function(L,li){
+  var lh=el('tr','lvl');var lc=el('td','cat',L[0]);lc.colSpan=3;lh.append(lc);kb.append(lh);var lvlg={head:lh,lvl:li,groups:[]};
+  L[1].forEach(function(g){
+    var cat=el('tr');var c=el('td','cat',g[0]);c.colSpan=3;c.style.textTransform='none';cat.append(c);kb.append(cat);var grp={head:cat,items:[]};
+    g[1].forEach(function(r){var tr=el('tr');tr.append(el('td','k',kbdHtml(r[0])));var f=el('td');f.textContent=r[1];var x=el('td');x.textContent=r[2];tr.append(f,x);kb.append(tr);
+      grp.items.push({tr:tr,txt:(r[0]+' '+r[1]+' '+r[2])});});
+    lvlg.groups.push(grp);});
+  rows.push(lvlg);
+});
+var empty=el('tr');var ec=el('td','empty','Aucun raccourci ne correspond.');ec.colSpan=3;empty.append(ec);kb.append(empty);
+function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
+function filt(){var q=norm(document.getElementById('kbd-search').value.trim()),n=0,all=0;
+  rows.forEach(function(L){var anyL=false,lvlOn=(lvl==='all'||String(L.lvl)===lvl);
+    L.groups.forEach(function(g){var any=false;g.items.forEach(function(it){all++;var ok=lvlOn&&(!q||norm(it.txt).indexOf(q)>-1);it.tr.hidden=!ok;if(ok){any=true;n++;}});g.head.hidden=!any;if(any)anyL=true;});
+    L.head.hidden=!anyL;});
+  empty.hidden=n>0;document.getElementById('kbd-count').textContent=n+' raccourci'+(n>1?'s':'');}
+document.getElementById('kbd-search').oninput=filt;
+[].forEach.call(document.querySelectorAll('[data-lvl]'),function(b){b.onclick=function(){lvl=b.getAttribute('data-lvl');[].forEach.call(document.querySelectorAll('[data-lvl]'),function(x){x.setAttribute('aria-pressed',String(x===b));});filt();};});
+filt();
+
+/* réinitialisation */
+[].forEach.call(document.querySelectorAll('[data-reset]'),function(b){b.onclick=function(){
+  var w=b.getAttribute('data-reset');
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';var old=b.textContent;b.textContent='Cliquer à nouveau pour confirmer';setTimeout(function(){b.dataset.armed='';b.textContent=old;},3000);return;}
+  state.blocks={};renderProg();
+  save();b.dataset.armed='';b.textContent='Réinitialiser la progression';};});
+})();
+</script>
+</body>
+</html>
