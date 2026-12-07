@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les bases de Word</title>
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("formation-theme")||"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 <style>
 :root{--dl:#c2410c;--dl-soft:#ffedd5;--bg:#f5f7fb;--card:#fff;--ink:#1f2328;--muted:#5f6670;--line:#d6dbe5;--accent:#2b579a;--accent-2:#3d6fc0;--accent-soft:#e4ecf8;--warn:#9a5b00;--warn-soft:#fdf1dc;--ok:#1d6f42;--ok-soft:#e3f1e8;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dl:#fb923c;--dl-soft:#3a2412;--bg:#15181d;--card:#1e2228;--ink:#e8e6e1;--muted:#a3a8ae;--line:#333a44;--accent:#7fa8e8;--accent-2:#6b97dc;--accent-soft:#1c2a40;--warn:#f0b35a;--warn-soft:#3a2c14;--ok:#5cc98a;--ok-soft:#1c3326;}}
@@ -61,6 +62,10 @@ tr.present td.name{font-weight:600}
 .exbtn{align-self:flex-start;margin:auto 0 10px;font-size:12.5px;padding:5px 10px}
 .exbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .bloc .ex[hidden]{display:none}
+.back{display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+.solo{max-width:760px}
+.solo .bloc{min-height:0}
 .ex.levels b{display:block;margin:10px 0 2px;font-size:12.5px;color:var(--accent);text-transform:none;letter-spacing:0}
 .ex.levels ol{margin:0 0 4px}
 .ex.levels .lvnote{margin:0 0 4px;font-size:12.5px;color:var(--muted)}
@@ -143,6 +148,7 @@ td.empty{text-align:center;color:var(--muted)}
 <main>
 <header>
   <div class="brand">
+    <a class="back" href="../">← Toutes les formations</a>
     <div class="kicker">Formation CNFPT · Stage T2JCS</div>
     <h1>Les bases de Word</h1>
     <div class="sub">2 jours · Intervenant : Sébastien CLÉMENT</div>
@@ -150,25 +156,20 @@ td.empty{text-align:center;color:var(--muted)}
   <div class="hdr-right">
     <a class="btn corr-all" href="Corriges/Corriges_Word.zip" download title="Tous les corrigés en un fichier .zip">⬇ Tous les corrigés</a>
     <label class="sw" title="Afficher ou masquer les corrigés"><input type="checkbox" id="corr-sw"><span class="track"></span>Corrigés</label>
-    <button class="btn" id="theme" type="button" title="Changer de thème">◐ Thème</button>
+    <button class="btn" id="theme" type="button" title="Basculer entre le mode clair et le mode sombre">◐ Clair / sombre</button>
   </div>
 </header>
 
 <div class="tabs" role="tablist">
-  <button class="tab" role="tab" id="tab-prog" aria-controls="p-prog" aria-selected="true">Programme <span class="count" id="c-prog">0/9</span></button>
+  <button class="tab" role="tab" id="tab-att" aria-controls="p-att" aria-selected="true">Attendus</button>
+  <button class="tab" role="tab" id="tab-prog" aria-controls="p-prog" aria-selected="false" tabindex="-1">Programme <span class="count" id="c-prog">0/7</span></button>
+  <button class="tab" role="tab" id="tab-bonus" aria-controls="p-bonus" aria-selected="false" tabindex="-1">Bonus</button>
+  <button class="tab" role="tab" id="tab-bilan" aria-controls="p-bilan" aria-selected="false" tabindex="-1">Bilan</button>
   <button class="tab" role="tab" id="tab-kbd" aria-controls="p-kbd" aria-selected="false" tabindex="-1">Raccourcis clavier</button>
 </div>
 
-<!-- PROGRAMME -->
-<div class="panel" id="p-prog" role="tabpanel" aria-labelledby="tab-prog">
-  <div class="progress-wrap">
-    <div class="card" style="margin-bottom:0">
-      <div class="progress-head"><span>Compétences vues</span><span><strong id="pct">0 %</strong> <span class="muted" id="pct-n"></span></span></div>
-      <div class="bar"><i id="bar-all"></i></div>
-      <div class="halves" id="halves"></div>
-    </div>
-  </div>
-
+<!-- ATTENDUS -->
+<div class="panel" id="p-att" role="tabpanel" aria-labelledby="tab-att">
   <section>
     <h2>Attendus de la formation : <a href="https://www.cnfpt.fr/rechercher-formation/detail/2h-8lrt-P-1lgc5ng-1motan0" target="_blank" rel="noopener" style="color:var(--accent);font:inherit">Les bases de Word (T2JCS)</a></h2>
     <div class="cnfpt">
@@ -178,10 +179,28 @@ td.empty{text-align:center;color:var(--muted)}
     </div>
     <p class="note">Chaque bloc résume les points du contenu CNFPT (détail complet sur la fiche). Les fichiers d'exercice sont des <strong>documents Word (.docx)</strong> : clic pour les télécharger, ou clic droit › <em>Enregistrer le lien sous</em> pour choisir le dossier. Si Word affiche un bandeau jaune, cliquez sur <em>Activer la modification</em>. Les consignes figurent aussi dans chaque document, en commentaires, et les corrigés expliquent la marche suivie. Toutes les données sont fictives (commune imaginaire de Clairbois). Le découpage par demi-journée est indicatif.</p>
   </section>
+</div>
+
+<!-- PROGRAMME -->
+<div class="panel" id="p-prog" role="tabpanel" aria-labelledby="tab-prog" hidden>
+  <div class="progress-wrap">
+    <div class="card" style="margin-bottom:0">
+      <div class="progress-head"><span>Compétences vues</span><span><strong id="pct">0 %</strong> <span class="muted" id="pct-n"></span></span></div>
+      <div class="bar"><i id="bar-all"></i></div>
+      <div class="halves" id="halves"></div>
+    </div>
+  </div>
+
 
   <div id="plan"></div>
   <div class="toolbar" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-reset="prog" type="button">Réinitialiser la progression</button></div>
 </div>
+
+<!-- BONUS -->
+<div class="panel solo" id="p-bonus" role="tabpanel" aria-labelledby="tab-bonus" hidden><div id="bonus-zone"></div></div>
+
+<!-- BILAN -->
+<div class="panel solo" id="p-bilan" role="tabpanel" aria-labelledby="tab-bilan" hidden><div id="bilan-zone"></div></div>
 
 <!-- RACCOURCIS -->
 <div class="panel" id="p-kbd" role="tabpanel" aria-labelledby="tab-kbd" hidden>
@@ -215,10 +234,10 @@ function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null
 
 /* thème */
 var root=document.documentElement;
-try{var th=localStorage.getItem(KEY+'-theme');if(th)root.setAttribute('data-theme',th);}catch(e){}
+try{root.setAttribute('data-theme',localStorage.getItem('formation-theme')||'dark');}catch(e){root.setAttribute('data-theme','dark');}
 document.getElementById('theme').onclick=function(){
   var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-  var nx=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nx);try{localStorage.setItem(KEY+'-theme',nx);}catch(e){}
+  var nx=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nx);try{localStorage.setItem('formation-theme',nx);}catch(e){}
 };
 
 
@@ -254,7 +273,7 @@ var BLOCS=[
   pts:["Insérer une image","Positionner, redimensionner"],
   files:[['B7_Images.docx','docx'],['B7_logo_Clairbois.png','png'],['B7_sapin.png','png'],['B7_chalets.png','png']],
   ex:["Télécharger les images (clic droit › Enregistrer l'image sous)","Réaliser l'affiche du marché de Noël sur une page","Insérer le logo en haut, le redimensionner et le placer à gauche du titre","Insérer une illustration et l'habiller avec le texte (Habillage)","Bonus : passer l'affiche en paysage"]},
- {id:'b9',half:'j2a',code:'Bonus',title:'Synthèse : les styles',ref:['Exercice à niveaux'],
+ {id:'b9',half:'bonus',code:'Bonus',title:'Synthèse : les styles',ref:['Exercice à niveaux'],
   pts:["Appliquer et modifier des styles","Listes, tableau, mise en page","Sommaire automatique"],
   files:[['B8_Guide_demenagement.docx','docx']],
   levels:[
@@ -263,23 +282,21 @@ var BLOCS=[
    ["Niveau 3 · Listes et tableau",["Listes à puces : organismes à prévenir, carton de survie","Liste numérotée : préparer les cartons","Convertir le budget en tableau, mettre en valeur l'en-tête et le total"]],
    ["Niveau 4 · Mise en page",["Style Titre 1 › Modifier › Format › Paragraphe › Enchaînements : cocher « Saut de page avant »","En-tête : titre du guide ; pied de page : « Page X sur Y »","Vérifier dans l'aperçu avant impression"]],
    ["Niveau 5 · Sommaire automatique",["Après l'introduction, insérer une table des matières (Références › Table des matières)","Modifier un titre, puis mettre la table à jour (clic droit › Mettre à jour les champs)","Bonus : enregistrer en PDF (Fichier › Exporter)"]]]},
- {id:'b8',half:'j2a',code:'Clôture',title:'Bilan et évaluation',ref:[],
-  pts:["Questions, atelier libre","Tour de table","Évaluation à chaud"],noTodo:true,ev:true}
+ {id:'b8',half:'bilan',code:'Clôture',title:'Bilan et évaluation',ref:[],
+  pts:["Évaluation à chaud : votre avis aide à améliorer la formation."],noTodo:true,ev:true}
 ];
+var PROG=BLOCS.filter(function(b){return /^j[12][ma]$/.test(b.half);});
 var HALVES=[{k:'j1m',l:'Jour 1 matin'},{k:'j1a',l:'Jour 1 après-midi'},{k:'j2m',l:'Jour 2 matin'},{k:'j2a',l:'Jour 2 après-midi'}];
 var DAYS=[{l:'Jour 1',h:['j1m','j1a']},{l:'Jour 2',h:['j2m','j2a']}];
 var SLOTL={j1m:'lun. matin',j1a:'lun. après-midi',j2m:'mar. matin',j2a:'mar. après-midi'};
 var plan=document.getElementById('plan'),halves=document.getElementById('halves'),nodes={};
 HALVES.forEach(function(h){halves.append(el('div','half','<b>'+h.l+'</b><div class="bar small"><i id="hbar-'+h.k+'"></i></div><span id="hcnt-'+h.k+'"></span>'));});
-DAYS.forEach(function(dy){
-  plan.append(el('div','daylabel',dy.l+' <small>découpage indicatif</small>'));
-  var dc=el('div','daycols');plan.append(dc);
-  BLOCS.filter(function(b){return dy.h.indexOf(b.half)>-1;}).forEach(function(b,idx){
+function makeBloc(b,prog){
     var c=el('div','bloc'),top=el('div','top'),t=el('div');
-    t.append(el('div','code',b.code+' · '+(b.half.indexOf('m')>-1?'matin':'après-midi')));var h3=el('h3');h3.textContent=b.title;t.append(h3);
+    t.append(el('div','code',prog?b.code+' · '+(b.half.indexOf('m')>-1?'matin':'après-midi'):b.code));var h3=el('h3');h3.textContent=b.title;t.append(h3);
     var lab=el('label','seen-btn'),cb=el('input');cb.type='checkbox';lab.append(cb,document.createTextNode('Vu'));
     cb.onchange=function(){state.blocks[b.id]=cb.checked?{at:Date.now()}:null;save();renderProg();};
-    top.append(t,lab);c.append(top);
+    top.append(t);if(prog)top.append(lab);c.append(top);
     if(b.ref.length){var rf=el('div','ref');b.ref.forEach(function(r){rf.append(el('span',null,r));});c.append(rf);}
     var ul=el('ul');b.pts.forEach(function(x){var li=el('li');li.textContent=x;ul.append(li);});c.append(ul);
     var w=el('div','when');c.append(w);
@@ -305,19 +322,28 @@ DAYS.forEach(function(dy){
       c.append(tg,ex);}
     if(b.files){var f=el('div','file','Fichiers :');b.files.forEach(function(x){var a=el('a');a.href=D+x[0];a.textContent=x[0];a.setAttribute('download','');f.append(a);});
       if(CORR[b.id]){var a2=el('a','corr');a2.href='Corriges/'+CORR[b.id];a2.textContent='Corrigé';a2.title=CORR[b.id];a2.setAttribute('download','');f.append(a2);}c.append(f);}
-    dc.append(c);nodes[b.id]={c:c,cb:cb,w:w,ex:ex};
+    return {c:c,cb:cb,w:w,ex:ex};
+}
+DAYS.forEach(function(dy){
+  plan.append(el('div','daylabel',dy.l+' <small>découpage indicatif</small>'));
+  var dc=el('div','daycols');plan.append(dc);
+  BLOCS.filter(function(b){return dy.h.indexOf(b.half)>-1;}).forEach(function(b,idx){
+    var n=makeBloc(b,true);dc.append(n.c);nodes[b.id]=n;
   });
 });
 function renderProg(){
   var done=0;
-  BLOCS.forEach(function(b){var v=state.blocks[b.id],n=nodes[b.id];n.cb.checked=!!v;n.c.classList.toggle('seen',!!v);if(v)done++;
+  PROG.forEach(function(b){var v=state.blocks[b.id],n=nodes[b.id];n.cb.checked=!!v;n.c.classList.toggle('seen',!!v);if(v)done++;
     if(v){var d=new Date(v.at);n.w.textContent='✓ vu le '+d.toLocaleDateString('fr-FR')+' à '+d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0');}else n.w.textContent='';});
-  var p=Math.round(done/BLOCS.length*100);
+  var p=Math.round(done/PROG.length*100);
   document.getElementById('bar-all').style.width=p+'%';document.getElementById('pct').textContent=p+' %';
-  document.getElementById('pct-n').textContent='('+done+' / '+BLOCS.length+' blocs)';document.getElementById('c-prog').textContent=done+'/'+BLOCS.length;
+  document.getElementById('pct-n').textContent='('+done+' / '+PROG.length+' blocs)';document.getElementById('c-prog').textContent=done+'/'+PROG.length;
   HALVES.forEach(function(h){var bs=BLOCS.filter(function(b){return b.half===h.k;});var n=bs.filter(function(b){return state.blocks[b.id];}).length;
     document.getElementById('hbar-'+h.k).style.width=Math.round(n/bs.length*100)+'%';document.getElementById('hcnt-'+h.k).textContent=n+'/'+bs.length+' blocs';});
 }
+BLOCS.forEach(function(b){var zone=b.half==='bonus'?'bonus-zone':b.half==='bilan'?'bilan-zone':null;if(!zone)return;
+  var n=makeBloc(b,false);document.getElementById(zone).append(n.c);
+  if(n.ex){n.ex.hidden=false;var tg=n.c.querySelector('.exbtn');if(tg){tg.setAttribute('aria-expanded','true');tg.textContent='Masquer l\'exercice ▴';}}});
 renderProg();
 
 /* même hauteur de base pour tous les blocs (exercices repliés) */
