@@ -176,7 +176,7 @@ td.empty{text-align:center;color:var(--muted)}
       <div class="box"><b>Public visé</b>Utilisateurs et utilisatrices débutants avec le traitement de texte.<br><b style="margin-top:8px">Pré-requis</b>Avoir suivi « Découverte des outils informatiques et numériques » ou connaître les bases de l'utilisation d'un ordinateur.</div>
       <div class="box"><b>Format</b>2 jours · présentiel · « Fondamentaux du métier » · domaine Approches fondamentales<br><b style="margin-top:8px">Méthodes pédagogiques</b>Présentation de notions et exercices pratiques.</div>
     </div>
-    <p class="note">Chaque bloc résume les points du contenu CNFPT (détail complet sur la fiche). Les fichiers d'exercice sont des <strong>documents Word (.docx)</strong> : clic pour les télécharger, ou clic droit › <em>Enregistrer le lien sous</em> pour choisir le dossier. Si Word affiche un bandeau jaune, cliquez sur <em>Activer la modification</em>. Toutes les données sont fictives (commune imaginaire de Clairbois). Le découpage par demi-journée est indicatif.</p>
+    <p class="note">Chaque bloc résume les points du contenu CNFPT (détail complet sur la fiche). Les fichiers d'exercice sont des <strong>documents Word (.docx)</strong> : clic pour les télécharger, ou clic droit › <em>Enregistrer le lien sous</em> pour choisir le dossier. Si Word affiche un bandeau jaune, cliquez sur <em>Activer la modification</em>. Les consignes figurent aussi dans chaque document, en commentaires, et les corrigés expliquent la marche suivie. Toutes les données sont fictives (commune imaginaire de Clairbois). Le découpage par demi-journée est indicatif.</p>
   </section>
 
   <div id="plan"></div>
@@ -224,7 +224,7 @@ document.getElementById('theme').onclick=function(){
 
 /* blocs (contenu CNFPT) */
 var D='Jeux_de_donnees/';
-var CORR={b1:'B1_Dossier_range_CORRIGE.zip',b2:'B2_Saisie_Correction_CORRIGE.docx',b3:'B3_Mise_en_forme_CORRIGE.docx',b4:'B4_Courrier_CORRIGE.docx',b5:'B5_Impression_CORRIGE.docx',b6:'B6_Tableaux_CORRIGE.docx',b7:'B7_Images_CORRIGE.docx'};
+var CORR={b1:'B1_Dossier_range_CORRIGE.zip',b2:'B2_Saisie_Correction_CORRIGE.docx',b3:'B3_Mise_en_forme_CORRIGE.docx',b4:'B4_Courrier_CORRIGE.docx',b5:'B5_Impression_CORRIGE.docx',b6:'B6_Tableaux_CORRIGE.docx',b7:'B7_Images_CORRIGE.docx',b9:'B8_Guide_demenagement_CORRIGE.docx'};
 var BLOCS=[
  {id:'b1',half:'j1m',code:'Bloc 1',title:'Organiser son poste Windows',ref:['Objectif CNFPT'],
   pts:["Dossiers et fichiers sous Windows"],
@@ -258,11 +258,11 @@ var BLOCS=[
   pts:["Appliquer et modifier des styles","Listes, tableau, mise en page","Sommaire automatique"],
   files:[['B8_Guide_demenagement.docx','docx']],
   levels:[
-   ["Niveau 1 · Les styles de titre",["Style Titre pour le titre principal, Sous-titre pour « Guide pratique »","Style Titre 1 pour les 5 grandes étapes (Trois mois avant, Un mois avant…)","Style Titre 2 pour les sous-parties","Afficher le volet de navigation (Affichage › Volet de navigation) et s'en servir pour se déplacer"],'B8_Niveau1_CORRIGE.docx'],
-   ["Niveau 2 · Modifier les styles",["Clic droit sur le style Titre 1 › Modifier : taille, couleur, espacement avant","Faire de même pour Titre 2","Modifier le style Normal : texte justifié, interligne 1,15","Constater que tout le document change en une seule fois"],'B8_Niveau2_CORRIGE.docx'],
-   ["Niveau 3 · Listes et tableau",["Listes à puces : organismes à prévenir, carton de survie","Liste numérotée : préparer les cartons","Convertir le budget en tableau, mettre en valeur l'en-tête et le total"],'B8_Niveau3_CORRIGE.docx'],
-   ["Niveau 4 · Mise en page",["Style Titre 1 › Modifier › Format › Paragraphe › Enchaînements : cocher « Saut de page avant »","En-tête : titre du guide ; pied de page : « Page X sur Y »","Vérifier dans l'aperçu avant impression"],'B8_Niveau4_CORRIGE.docx'],
-   ["Niveau 5 · Sommaire automatique",["Après l'introduction, insérer une table des matières (Références › Table des matières)","Modifier un titre, puis mettre la table à jour (clic droit › Mettre à jour les champs)","Bonus : enregistrer en PDF (Fichier › Exporter)"],'B8_Niveau5_CORRIGE.docx']]},
+   ["Niveau 1 · Les styles de titre",["Style Titre pour le titre principal, Sous-titre pour « Guide pratique »","Style Titre 1 pour les 5 grandes étapes (Trois mois avant, Un mois avant…)","Style Titre 2 pour les sous-parties","Afficher le volet de navigation (Affichage › Volet de navigation) et s'en servir pour se déplacer"]],
+   ["Niveau 2 · Modifier les styles",["Clic droit sur le style Titre 1 › Modifier : taille, couleur, espacement avant","Faire de même pour Titre 2","Modifier le style Normal : texte justifié, interligne 1,15","Constater que tout le document change en une seule fois"]],
+   ["Niveau 3 · Listes et tableau",["Listes à puces : organismes à prévenir, carton de survie","Liste numérotée : préparer les cartons","Convertir le budget en tableau, mettre en valeur l'en-tête et le total"]],
+   ["Niveau 4 · Mise en page",["Style Titre 1 › Modifier › Format › Paragraphe › Enchaînements : cocher « Saut de page avant »","En-tête : titre du guide ; pied de page : « Page X sur Y »","Vérifier dans l'aperçu avant impression"]],
+   ["Niveau 5 · Sommaire automatique",["Après l'introduction, insérer une table des matières (Références › Table des matières)","Modifier un titre, puis mettre la table à jour (clic droit › Mettre à jour les champs)","Bonus : enregistrer en PDF (Fichier › Exporter)"]]]},
  {id:'b8',half:'j2a',code:'Clôture',title:'Bilan et évaluation',ref:[],
   pts:["Questions, atelier libre","Tour de table","Évaluation à chaud"],noTodo:true,ev:true}
 ];
@@ -294,8 +294,8 @@ DAYS.forEach(function(dy){
       pw.append(el('div',null,'<span style="font-size:12.5px;color:var(--muted)">Outil : <a href="https://chat.mistral.ai" target="_blank" rel="noopener">chat.mistral.ai</a> (compte gratuit nécessaire) ou l\'assistant IA proposé sur votre poste.</span>'));c.append(pw);}
     var ex=null;
     if(b.levels){ex=el('div','ex levels');b.levels.forEach(function(L){var h=el('b');h.textContent=L[0];ex.append(h);var ol=el('ol');L[1].forEach(function(x){var li=el('li');li.textContent=x;ol.append(li);});ex.append(ol);
-        var a=el('a','corr lvcorr');a.href='Corriges/'+L[2];a.textContent='Corrigé '+L[0].split(' · ')[0].toLowerCase();a.setAttribute('download','');ex.append(a);});
-      ex.prepend(el('p','lvnote','Les consignes figurent aussi dans le document, en commentaires. Avancez à votre rythme : un niveau terminé, comparez avec son corrigé, puis passez au suivant.'));ex.hidden=true;
+        });
+      ex.prepend(el('p','lvnote','Les consignes figurent aussi dans le document, en commentaires. Avancez à votre rythme : un niveau terminé, comparez avec le corrigé (chaque commentaire indique son niveau), puis passez au suivant.'));ex.hidden=true;
       var tg=el('button','btn exbtn','Voir l\'exercice ▾');tg.type='button';tg.setAttribute('aria-expanded','false');
       (function(ex,tg){tg.onclick=function(){var open=ex.hidden;ex.hidden=!open;tg.setAttribute('aria-expanded',String(open));tg.textContent=open?'Masquer l\'exercice ▴':'Voir l\'exercice ▾';};})(ex,tg);
       c.append(tg,ex);}
