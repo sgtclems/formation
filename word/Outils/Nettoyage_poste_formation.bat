@@ -12,7 +12,9 @@ rem  4. Vide la Corbeille
 rem  5. Navigateurs Firefox, Edge et Chrome : efface l'historique, les
 rem     favoris, les onglets récents et les saisies de formulaires
 rem     (mots de passe et cookies conservés)
-rem  6. Si le script a été lancé depuis Téléchargements, il se supprime
+rem  6. Réinitialise l'Accès rapide et les éléments récents de l'explorateur,
+rem     puis redémarre l'explorateur
+rem  7. Si le script a été lancé depuis Téléchargements, il se supprime
 rem     lui-même à la fin
 rem  A lancer par double-clic, avec le compte de la session à nettoyer
 rem  (pas en tant qu'administrateur).
@@ -83,12 +85,16 @@ echo  Navigateurs Firefox, Edge et Chrome : historique, favoris, onglets
 echo  récents et saisies de formulaires seront effacés. Mots de passe et
 echo  cookies conservés. Les navigateurs ouverts seront fermés.
 echo.
+echo  Accès rapide et éléments récents : réinitialisés (les dossiers
+echo  épinglés reviennent aux valeurs par défaut). L'explorateur de
+echo  fichiers sera redémarré : la barre des tâches disparaît un instant.
+echo.
 choice /C ON /N /M " Confirmer le nettoyage ? [O]ui / [N]on : "
 if errorlevel 2 goto :annule
 
 rem --- 1. Dossiers du Bureau ---
 echo.
-echo  [1/5] Suppression des dossiers du Bureau...
+echo  [1/6] Suppression des dossiers du Bureau...
 set /a NOK=0
 set /a NKO=0
 if exist "%DESK%\" for /d %%D in ("%DESK%\*") do call :suppr "%%D"
@@ -96,23 +102,23 @@ echo     %NOK% dossier(s) supprimé(s), %NKO% échec(s).
 
 rem --- 2. Téléchargements ---
 echo.
-echo  [2/5] Nettoyage du dossier Téléchargements...
+echo  [2/6] Nettoyage du dossier Téléchargements...
 if defined DLOK (call :vider "%DL%") else (echo     Ignoré.)
 
 rem --- 3. Documents ---
 echo.
-echo  [3/5] Nettoyage du dossier Documents...
+echo  [3/6] Nettoyage du dossier Documents...
 if defined DOCOK (call :vider "%DOCS%") else (echo     Ignoré.)
 
 rem --- 4. Corbeille ---
 echo.
-echo  [4/5] Vidage de la Corbeille...
+echo  [4/6] Vidage de la Corbeille...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Clear-RecycleBin -Force -ErrorAction SilentlyContinue" >nul 2>&1
 echo     Corbeille vidée.
 
 rem --- 5. Navigateurs ---
 echo.
-echo  [5/5] Purge des navigateurs...
+echo  [5/6] Purge des navigateurs...
 for %%X in (firefox.exe msedge.exe chrome.exe) do (
     tasklist /FI "IMAGENAME eq %%X" 2>nul | find /I "%%X" >nul && taskkill /IM %%X /F >nul 2>&1
 )
@@ -125,6 +131,19 @@ rem Edge et Chrome
 call :chromium_root "Edge" "%LOCALAPPDATA%\Microsoft\Edge\User Data"
 call :chromium_root "Chrome" "%LOCALAPPDATA%\Google\Chrome\User Data"
 if %NPROF%==0 (echo     Aucun profil de navigateur trouvé.) else (echo     %NPROF% profil^(s^) de navigateur nettoyé^(s^).)
+
+rem --- 6. Accès rapide et éléments récents ---
+echo.
+echo  [6/6] Accès rapide et éléments récents...
+set "REC=%APPDATA%\Microsoft\Windows\Recent"
+rem L'explorateur est fermé d'abord : sinon il réécrirait sa liste en se fermant
+taskkill /IM explorer.exe /F >nul 2>&1
+timeout /t 2 /nobreak >nul
+if exist "%REC%\" del /f /q "%REC%\*.lnk" 2>nul
+if exist "%REC%\AutomaticDestinations\" del /f /q "%REC%\AutomaticDestinations\*" 2>nul
+if exist "%REC%\CustomDestinations\" del /f /q "%REC%\CustomDestinations\*" 2>nul
+start "" explorer.exe
+echo     Accès rapide réinitialisé, explorateur redémarré.
 
 echo.
 echo  Nettoyage terminé.

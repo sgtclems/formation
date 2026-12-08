@@ -216,6 +216,7 @@ td.empty{text-align:center;color:var(--muted)}
       <li><strong>Téléchargements</strong> et <strong>Documents</strong> : vide entièrement ces deux dossiers.</li>
       <li><strong>Corbeille</strong> : la vide.</li>
       <li><strong>Navigateurs Firefox, Edge et Chrome</strong> : efface l'historique (téléchargements compris), les favoris, les onglets récents et les saisies de formulaires. Les mots de passe et les cookies ne sont pas touchés. Les navigateurs ouverts sont fermés.</li>
+      <li><strong>Explorateur de fichiers</strong> : vide l'Accès rapide et les éléments récents, qui pointeraient sinon vers les fichiers supprimés, puis redémarre l'explorateur (la barre des tâches disparaît un instant). Les dossiers épinglés reviennent aux valeurs par défaut.</li>
       <li><strong>Le script lui-même</strong> : lancé depuis Téléchargements, il se supprime à la fin. Lancé depuis une clé USB ou un autre dossier, il est conservé.</li>
     </ul>
     <p><strong>Mode d'emploi</strong></p>
@@ -241,7 +242,9 @@ rem  4. Vide la Corbeille
 rem  5. Navigateurs Firefox, Edge et Chrome : efface l&#x27;historique, les
 rem     favoris, les onglets récents et les saisies de formulaires
 rem     (mots de passe et cookies conservés)
-rem  6. Si le script a été lancé depuis Téléchargements, il se supprime
+rem  6. Réinitialise l&#x27;Accès rapide et les éléments récents de l&#x27;explorateur,
+rem     puis redémarre l&#x27;explorateur
+rem  7. Si le script a été lancé depuis Téléchargements, il se supprime
 rem     lui-même à la fin
 rem  A lancer par double-clic, avec le compte de la session à nettoyer
 rem  (pas en tant qu&#x27;administrateur).
@@ -312,12 +315,16 @@ echo  Navigateurs Firefox, Edge et Chrome : historique, favoris, onglets
 echo  récents et saisies de formulaires seront effacés. Mots de passe et
 echo  cookies conservés. Les navigateurs ouverts seront fermés.
 echo.
+echo  Accès rapide et éléments récents : réinitialisés (les dossiers
+echo  épinglés reviennent aux valeurs par défaut). L&#x27;explorateur de
+echo  fichiers sera redémarré : la barre des tâches disparaît un instant.
+echo.
 choice /C ON /N /M &quot; Confirmer le nettoyage ? [O]ui / [N]on : &quot;
 if errorlevel 2 goto :annule
 
 rem --- 1. Dossiers du Bureau ---
 echo.
-echo  [1/5] Suppression des dossiers du Bureau...
+echo  [1/6] Suppression des dossiers du Bureau...
 set /a NOK=0
 set /a NKO=0
 if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do call :suppr &quot;%%D&quot;
@@ -325,23 +332,23 @@ echo     %NOK% dossier(s) supprimé(s), %NKO% échec(s).
 
 rem --- 2. Téléchargements ---
 echo.
-echo  [2/5] Nettoyage du dossier Téléchargements...
+echo  [2/6] Nettoyage du dossier Téléchargements...
 if defined DLOK (call :vider &quot;%DL%&quot;) else (echo     Ignoré.)
 
 rem --- 3. Documents ---
 echo.
-echo  [3/5] Nettoyage du dossier Documents...
+echo  [3/6] Nettoyage du dossier Documents...
 if defined DOCOK (call :vider &quot;%DOCS%&quot;) else (echo     Ignoré.)
 
 rem --- 4. Corbeille ---
 echo.
-echo  [4/5] Vidage de la Corbeille...
+echo  [4/6] Vidage de la Corbeille...
 powershell -NoProfile -ExecutionPolicy Bypass -Command &quot;Clear-RecycleBin -Force -ErrorAction SilentlyContinue&quot; &gt;nul 2&gt;&amp;1
 echo     Corbeille vidée.
 
 rem --- 5. Navigateurs ---
 echo.
-echo  [5/5] Purge des navigateurs...
+echo  [5/6] Purge des navigateurs...
 for %%X in (firefox.exe msedge.exe chrome.exe) do (
     tasklist /FI &quot;IMAGENAME eq %%X&quot; 2&gt;nul | find /I &quot;%%X&quot; &gt;nul &amp;&amp; taskkill /IM %%X /F &gt;nul 2&gt;&amp;1
 )
@@ -354,6 +361,19 @@ rem Edge et Chrome
 call :chromium_root &quot;Edge&quot; &quot;%LOCALAPPDATA%\Microsoft\Edge\User Data&quot;
 call :chromium_root &quot;Chrome&quot; &quot;%LOCALAPPDATA%\Google\Chrome\User Data&quot;
 if %NPROF%==0 (echo     Aucun profil de navigateur trouvé.) else (echo     %NPROF% profil^(s^) de navigateur nettoyé^(s^).)
+
+rem --- 6. Accès rapide et éléments récents ---
+echo.
+echo  [6/6] Accès rapide et éléments récents...
+set &quot;REC=%APPDATA%\Microsoft\Windows\Recent&quot;
+rem L&#x27;explorateur est fermé d&#x27;abord : sinon il réécrirait sa liste en se fermant
+taskkill /IM explorer.exe /F &gt;nul 2&gt;&amp;1
+timeout /t 2 /nobreak &gt;nul
+if exist &quot;%REC%\&quot; del /f /q &quot;%REC%\*.lnk&quot; 2&gt;nul
+if exist &quot;%REC%\AutomaticDestinations\&quot; del /f /q &quot;%REC%\AutomaticDestinations\*&quot; 2&gt;nul
+if exist &quot;%REC%\CustomDestinations\&quot; del /f /q &quot;%REC%\CustomDestinations\*&quot; 2&gt;nul
+start &quot;&quot; explorer.exe
+echo     Accès rapide réinitialisé, explorateur redémarré.
 
 echo.
 echo  Nettoyage terminé.
