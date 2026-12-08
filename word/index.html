@@ -213,13 +213,15 @@ td.empty{text-align:center;color:var(--muted)}
     <p>Le script <strong>Nettoyage_poste_formation.bat</strong> remet le poste à zéro pour le groupe suivant :</p>
     <ul>
       <li><strong>Bureau</strong> : supprime tous les <em>dossiers</em> posés sur le Bureau de la session (les fichiers et raccourcis sont conservés).</li>
+      <li><strong>Téléchargements</strong> : vide entièrement le dossier Téléchargements.</li>
       <li><strong>Firefox</strong> : efface l'historique, les favoris, les onglets récents et les saisies de formulaires. Les mots de passe et les cookies ne sont pas touchés. Firefox est fermé s'il est ouvert.</li>
+      <li><strong>Le script lui-même</strong> : lancé depuis Téléchargements, il se supprime à la fin. Lancé depuis une clé USB ou un autre dossier, il est conservé.</li>
     </ul>
     <p><strong>Mode d'emploi</strong></p>
     <ol>
       <li>Téléchargez le script. Si le navigateur affiche un avertissement, choisissez <em>Conserver</em>.</li>
       <li>Double-cliquez sur le fichier, avec le compte de la session à nettoyer (pas en administrateur).</li>
-      <li>Le script <strong>affiche la liste</strong> des dossiers qui seront supprimés : vérifiez-la.</li>
+      <li>Le script <strong>affiche la liste</strong> de ce qui sera supprimé (dossiers du Bureau et contenu des Téléchargements) : vérifiez-la.</li>
       <li>Tapez <kbd>O</kbd> pour confirmer, ou <kbd>N</kbd> pour annuler sans rien supprimer.</li>
     </ol>
     <div class="file" style="margin-top:12px">Fichier : <a href="Outils/Nettoyage_poste_formation.bat" download>Nettoyage_poste_formation.bat</a></div>
@@ -233,17 +235,27 @@ rem ====================================================================
 rem  Nettoyage d&#x27;un poste de formation, en fin de session
 rem  1. Supprime les DOSSIERS du Bureau de l&#x27;utilisateur connecté
 rem     (les fichiers et raccourcis posés sur le Bureau sont conservés)
-rem  2. Purge Firefox : historique, favoris, onglets récents, saisies
+rem  2. Vide le dossier Téléchargements
+rem  3. Purge Firefox : historique, favoris, onglets récents, saisies
 rem     de formulaires (mots de passe et cookies conservés)
+rem  4. Si le script a été lancé depuis Téléchargements, il se supprime
+rem     lui-même à la fin
 rem  A lancer par double-clic, avec le compte de la session à nettoyer
 rem  (pas en tant qu&#x27;administrateur).
 rem  (c) 2026 Sébastien CLÉMENT - licence CC BY-NC-SA 4.0
 rem ====================================================================
 
+set &quot;SHF=HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders&quot;
+
 rem --- Emplacement réel du Bureau (gère la redirection vers OneDrive) ---
 set &quot;DESK=&quot;
-for /f &quot;skip=2 tokens=2,*&quot; %%A in (&#x27;reg query &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders&quot; /v Desktop 2^&gt;nul&#x27;) do call set &quot;DESK=%%B&quot;
+for /f &quot;skip=2 tokens=2,*&quot; %%A in (&#x27;reg query &quot;%SHF%&quot; /v Desktop 2^&gt;nul&#x27;) do call set &quot;DESK=%%B&quot;
 if not defined DESK set &quot;DESK=%USERPROFILE%\Desktop&quot;
+
+rem --- Emplacement réel du dossier Téléchargements ---
+set &quot;DL=&quot;
+for /f &quot;skip=2 tokens=2,*&quot; %%A in (&#x27;reg query &quot;%SHF%&quot; /v {374DE290-123F-4565-9164-39C4925E467B} 2^&gt;nul&#x27;) do call set &quot;DL=%%B&quot;
+if not defined DL set &quot;DL=%USERPROFILE%\Downloads&quot;
 
 rem --- Garde-fou : on ne travaille que sur un dossier &quot;Desktop&quot; ou &quot;Bureau&quot; ---
 for %%I in (&quot;%DESK%&quot;) do set &quot;DNAME=%%~nxI&quot;
@@ -257,13 +269,22 @@ if /I not &quot;%DNAME%&quot;==&quot;Desktop&quot; if /I not &quot;%DNAME%&quot;
     exit /b 2
 )
 
+rem --- Garde-fou : Téléchargements ignoré si son nom est inattendu ---
+set &quot;DLOK=1&quot;
+for %%I in (&quot;%DL%&quot;) do set &quot;LNAME=%%~nxI&quot;
+if /I not &quot;%LNAME%&quot;==&quot;Downloads&quot; if /I not &quot;%LNAME%&quot;==&quot;Téléchargements&quot; set &quot;DLOK=&quot;
+if not exist &quot;%DL%\&quot; set &quot;DLOK=&quot;
+
+rem --- Le script est-il dans Téléchargements ? (pour se supprimer à la fin) ---
+set &quot;SELFDEL=&quot;
+if defined DLOK if /I &quot;%~dp0&quot;==&quot;%DL%\&quot; set &quot;SELFDEL=1&quot;
+
 echo.
 echo  ================================================================
 echo   NETTOYAGE DU POSTE DE FORMATION
 echo  ================================================================
 echo.
 echo  Bureau : %DESK%
-echo.
 echo  Dossiers qui seront SUPPRIMÉS définitivement :
 set /a NDIR=0
 if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do (
@@ -271,6 +292,22 @@ if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do (
     set /a NDIR+=1
 )
 if %NDIR%==0 echo     (aucun dossier)
+echo.
+if defined DLOK (
+    echo  Téléchargements : %DL%
+    echo  Contenu qui sera SUPPRIMÉ définitivement :
+) else (
+    echo  Téléchargements : dossier introuvable ou inattendu, il ne sera pas touché.
+)
+set /a NDL=0
+if defined DLOK for /f &quot;delims=&quot; %%F in (&#x27;dir /b /a &quot;%DL%&quot; 2^&gt;nul&#x27;) do (
+    if /I not &quot;%%F&quot;==&quot;desktop.ini&quot; if /I not &quot;%DL%\%%F&quot;==&quot;%~f0&quot; (
+        echo     - %%F
+        set /a NDL+=1
+    )
+)
+if defined DLOK if %NDL%==0 echo     (rien à supprimer)
+if defined SELFDEL echo     + ce script lui-même, une fois le nettoyage terminé
 echo.
 echo  Firefox : historique, favoris, onglets récents et saisies de
 echo  formulaires seront effacés. Mots de passe et cookies conservés.
@@ -281,7 +318,7 @@ if errorlevel 2 goto :annule
 
 rem --- 1. Dossiers du Bureau ---
 echo.
-echo  [1/2] Suppression des dossiers du Bureau...
+echo  [1/3] Suppression des dossiers du Bureau...
 set /a NOK=0
 set /a NKO=0
 if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do (
@@ -296,9 +333,19 @@ if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do (
 )
 echo     %NOK% dossier(s) supprimé(s), %NKO% échec(s).
 
-rem --- 2. Firefox ---
+rem --- 2. Téléchargements ---
 echo.
-echo  [2/2] Purge de Firefox...
+echo  [2/3] Nettoyage du dossier Téléchargements...
+set /a NOK=0
+set /a NKO=0
+if defined DLOK for /f &quot;delims=&quot; %%F in (&#x27;dir /b /a &quot;%DL%&quot; 2^&gt;nul&#x27;) do (
+    if /I not &quot;%%F&quot;==&quot;desktop.ini&quot; if /I not &quot;%DL%\%%F&quot;==&quot;%~f0&quot; call :suppr &quot;%DL%\%%F&quot;
+)
+if defined DLOK (echo     %NOK% élément^(s^) supprimé^(s^), %NKO% échec^(s^).) else (echo     Ignoré.)
+
+rem --- 3. Firefox ---
+echo.
+echo  [3/3] Purge de Firefox...
 tasklist /FI &quot;IMAGENAME eq firefox.exe&quot; 2&gt;nul | find /I &quot;firefox.exe&quot; &gt;nul
 if not errorlevel 1 (
     echo     Fermeture de Firefox...
@@ -313,9 +360,13 @@ if %NPROF%==0 (echo     Aucun profil Firefox trouvé.) else (echo     %NPROF% pr
 
 echo.
 echo  Nettoyage terminé.
+if defined SELFDEL echo  Ce script va maintenant se supprimer lui-même.
 echo.
 pause
-exit /b 0
+if not defined SELFDEL exit /b 0
+rem Auto-suppression : uniquement si le script se trouve dans Téléchargements.
+rem &quot;(goto)&quot; termine le script avant que &quot;del&quot; ne supprime son fichier.
+(goto) 2&gt;nul &amp; del /f /q &quot;%~f0&quot;
 
 :annule
 echo.
@@ -325,6 +376,21 @@ pause
 exit /b 1
 
 rem ------------------------------------------------------------------
+:suppr
+if exist &quot;%~1\&quot; (
+    rd /s /q &quot;%~1&quot; 2&gt;nul
+) else (
+    del /f /q /a &quot;%~1&quot; 2&gt;nul
+)
+if exist &quot;%~1&quot; (
+    echo     ÉCHEC : %~nx1 ^(fichier peut-être encore ouvert^)
+    set /a NKO+=1
+) else (
+    echo     supprimé : %~nx1
+    set /a NOK+=1
+)
+exit /b
+
 :purge_root
 if not exist &quot;%~1\&quot; exit /b
 for /d %%P in (&quot;%~1\*&quot;) do call :purge_profile &quot;%%~P&quot;
