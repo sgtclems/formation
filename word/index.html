@@ -64,6 +64,7 @@ tr.present td.name{font-weight:600}
 .bloc .ex[hidden]{display:none}
 .back{display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none}
 .back:hover{color:var(--accent)}
+pre.code{max-height:420px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.45 Consolas,monospace;white-space:pre}
 a.goto{color:var(--accent)}
 .solo{max-width:760px}
 .solo .bloc{min-height:0}
@@ -167,6 +168,7 @@ td.empty{text-align:center;color:var(--muted)}
   <button class="tab" role="tab" id="tab-bonus" aria-controls="p-bonus" aria-selected="false" tabindex="-1">Bonus</button>
   <button class="tab" role="tab" id="tab-bilan" aria-controls="p-bilan" aria-selected="false" tabindex="-1">Bilan</button>
   <button class="tab" role="tab" id="tab-kbd" aria-controls="p-kbd" aria-selected="false" tabindex="-1">Raccourcis clavier</button>
+  <button class="tab" role="tab" id="tab-fin" aria-controls="p-fin" aria-selected="false" tabindex="-1">Fin de session</button>
 </div>
 
 <!-- ATTENDUS -->
@@ -202,6 +204,152 @@ td.empty{text-align:center;color:var(--muted)}
 
 <!-- BILAN -->
 <div class="panel solo" id="p-bilan" role="tabpanel" aria-labelledby="tab-bilan" hidden><div id="bilan-zone"></div></div>
+
+<!-- FIN DE SESSION -->
+<div class="panel solo" id="p-fin" role="tabpanel" aria-labelledby="tab-fin" hidden>
+  <section>
+    <h2>Nettoyer le poste en fin de session</h2>
+    <div class="tip"><b>Réservé aux postes de formation.</b> Ce script supprime définitivement des données. Ne le lancez pas sur votre ordinateur personnel ou professionnel.</div>
+    <p>Le script <strong>Nettoyage_poste_formation.bat</strong> remet le poste à zéro pour le groupe suivant :</p>
+    <ul>
+      <li><strong>Bureau</strong> : supprime tous les <em>dossiers</em> posés sur le Bureau de la session (les fichiers et raccourcis sont conservés).</li>
+      <li><strong>Firefox</strong> : efface l'historique, les favoris, les onglets récents et les saisies de formulaires. Les mots de passe et les cookies ne sont pas touchés. Firefox est fermé s'il est ouvert.</li>
+    </ul>
+    <p><strong>Mode d'emploi</strong></p>
+    <ol>
+      <li>Téléchargez le script. Si le navigateur affiche un avertissement, choisissez <em>Conserver</em>.</li>
+      <li>Double-cliquez sur le fichier, avec le compte de la session à nettoyer (pas en administrateur).</li>
+      <li>Le script <strong>affiche la liste</strong> des dossiers qui seront supprimés : vérifiez-la.</li>
+      <li>Tapez <kbd>O</kbd> pour confirmer, ou <kbd>N</kbd> pour annuler sans rien supprimer.</li>
+    </ol>
+    <div class="file" style="margin-top:12px">Fichier : <a href="Outils/Nettoyage_poste_formation.bat" download>Nettoyage_poste_formation.bat</a></div>
+    <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--accent);font-weight:600">Voir le contenu du script</summary>
+      <pre class="code">@echo off
+chcp 65001 &gt;nul
+setlocal EnableExtensions DisableDelayedExpansion
+title Nettoyage du poste de formation
+
+rem ====================================================================
+rem  Nettoyage d&#x27;un poste de formation, en fin de session
+rem  1. Supprime les DOSSIERS du Bureau de l&#x27;utilisateur connecté
+rem     (les fichiers et raccourcis posés sur le Bureau sont conservés)
+rem  2. Purge Firefox : historique, favoris, onglets récents, saisies
+rem     de formulaires (mots de passe et cookies conservés)
+rem  A lancer par double-clic, avec le compte de la session à nettoyer
+rem  (pas en tant qu&#x27;administrateur).
+rem  (c) 2026 Sébastien CLÉMENT - licence CC BY-NC-SA 4.0
+rem ====================================================================
+
+rem --- Emplacement réel du Bureau (gère la redirection vers OneDrive) ---
+set &quot;DESK=&quot;
+for /f &quot;skip=2 tokens=2,*&quot; %%A in (&#x27;reg query &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders&quot; /v Desktop 2^&gt;nul&#x27;) do call set &quot;DESK=%%B&quot;
+if not defined DESK set &quot;DESK=%USERPROFILE%\Desktop&quot;
+
+rem --- Garde-fou : on ne travaille que sur un dossier &quot;Desktop&quot; ou &quot;Bureau&quot; ---
+for %%I in (&quot;%DESK%&quot;) do set &quot;DNAME=%%~nxI&quot;
+if /I not &quot;%DNAME%&quot;==&quot;Desktop&quot; if /I not &quot;%DNAME%&quot;==&quot;Bureau&quot; (
+    echo.
+    echo  ARRÊT : le dossier détecté n&#x27;est pas un Bureau :
+    echo  %DESK%
+    echo  Rien n&#x27;a été supprimé.
+    echo.
+    pause
+    exit /b 2
+)
+
+echo.
+echo  ================================================================
+echo   NETTOYAGE DU POSTE DE FORMATION
+echo  ================================================================
+echo.
+echo  Bureau : %DESK%
+echo.
+echo  Dossiers qui seront SUPPRIMÉS définitivement :
+set /a NDIR=0
+if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do (
+    echo     - %%~nxD
+    set /a NDIR+=1
+)
+if %NDIR%==0 echo     (aucun dossier)
+echo.
+echo  Firefox : historique, favoris, onglets récents et saisies de
+echo  formulaires seront effacés. Mots de passe et cookies conservés.
+echo  Firefox sera fermé s&#x27;il est ouvert.
+echo.
+choice /C ON /N /M &quot; Confirmer le nettoyage ? [O]ui / [N]on : &quot;
+if errorlevel 2 goto :annule
+
+rem --- 1. Dossiers du Bureau ---
+echo.
+echo  [1/2] Suppression des dossiers du Bureau...
+set /a NOK=0
+set /a NKO=0
+if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do (
+    rd /s /q &quot;%%D&quot; 2&gt;nul
+    if exist &quot;%%D\&quot; (
+        echo     ÉCHEC : %%~nxD ^(un fichier est peut-être encore ouvert^)
+        set /a NKO+=1
+    ) else (
+        echo     supprimé : %%~nxD
+        set /a NOK+=1
+    )
+)
+echo     %NOK% dossier(s) supprimé(s), %NKO% échec(s).
+
+rem --- 2. Firefox ---
+echo.
+echo  [2/2] Purge de Firefox...
+tasklist /FI &quot;IMAGENAME eq firefox.exe&quot; 2&gt;nul | find /I &quot;firefox.exe&quot; &gt;nul
+if not errorlevel 1 (
+    echo     Fermeture de Firefox...
+    taskkill /IM firefox.exe /F &gt;nul 2&gt;&amp;1
+    timeout /t 3 /nobreak &gt;nul
+)
+set /a NPROF=0
+call :purge_root &quot;%APPDATA%\Mozilla\Firefox\Profiles&quot;
+rem Version de Firefox installée depuis le Microsoft Store
+for /d %%S in (&quot;%LOCALAPPDATA%\Packages\Mozilla.Firefox_*&quot;) do call :purge_root &quot;%%S\LocalCache\Roaming\Mozilla\Firefox\Profiles&quot;
+if %NPROF%==0 (echo     Aucun profil Firefox trouvé.) else (echo     %NPROF% profil^(s^) Firefox nettoyé^(s^).)
+
+echo.
+echo  Nettoyage terminé.
+echo.
+pause
+exit /b 0
+
+:annule
+echo.
+echo  Nettoyage annulé : rien n&#x27;a été supprimé.
+echo.
+pause
+exit /b 1
+
+rem ------------------------------------------------------------------
+:purge_root
+if not exist &quot;%~1\&quot; exit /b
+for /d %%P in (&quot;%~1\*&quot;) do call :purge_profile &quot;%%~P&quot;
+exit /b
+
+:purge_profile
+rem Historique et favoris (places), icônes, saisies, onglets récents
+for %%F in (places.sqlite places.sqlite-wal places.sqlite-shm favicons.sqlite favicons.sqlite-wal favicons.sqlite-shm formhistory.sqlite sessionstore.jsonlz4) do (
+    if exist &quot;%~1\%%F&quot; del /f /q &quot;%~1\%%F&quot; 2&gt;nul
+)
+rem Sans cela, Firefox restaurerait les favoris depuis ses sauvegardes
+for %%G in (bookmarkbackups sessionstore-backups) do (
+    if exist &quot;%~1\%%G\&quot; rd /s /q &quot;%~1\%%G&quot; 2&gt;nul
+)
+if exist &quot;%~1\places.sqlite&quot; (
+    echo     ÉCHEC : %~nx1 ^(Firefox encore ouvert ?^)
+) else (
+    echo     nettoyé : %~nx1
+    set /a NPROF+=1
+)
+exit /b
+</pre>
+    </details>
+  </section>
+</div>
 
 <!-- RACCOURCIS -->
 <div class="panel" id="p-kbd" role="tabpanel" aria-labelledby="tab-kbd" hidden>
