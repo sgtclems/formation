@@ -212,19 +212,19 @@ td.empty{text-align:center;color:var(--muted)}
     <div class="tip"><b>Réservé aux postes de formation.</b> Ce script supprime définitivement des données, y compris le contenu des Documents et de la Corbeille, et ferme Word, Excel et PowerPoint sans enregistrer. Ne le lancez pas sur votre ordinateur personnel ou professionnel.</div>
     <p>Le script <strong>Nettoyage_poste_formation.bat</strong> remet le poste à zéro pour le groupe suivant :</p>
     <ul>
-      <li><strong>Bureau</strong> : supprime tous les <em>dossiers</em> posés sur le Bureau de la session (les fichiers et raccourcis sont conservés).</li>
+      <li><strong>Bureau</strong> : supprime tout ce qui est posé sur le Bureau de la session (dossiers et fichiers) ; seuls les raccourcis sont conservés.</li>
       <li><strong>Téléchargements</strong> et <strong>Documents</strong> : vide entièrement ces deux dossiers.</li>
       <li><strong>Corbeille</strong> : la vide.</li>
-      <li><strong>Navigateurs Firefox, Edge et Chrome</strong> : efface l'historique (téléchargements compris), les favoris, les onglets récents, les saisies de formulaires et les cookies (les sites demanderont de se reconnecter). Les mots de passe enregistrés ne sont pas touchés. Les navigateurs ouverts sont fermés.</li>
+      <li><strong>Navigateurs Firefox, Edge et Chrome</strong> : efface l'historique (téléchargements compris), les favoris, les onglets récents, les saisies de formulaires, les cookies, les données mémorisées par les sites et le cache (les sites demanderont de se reconnecter). Les mots de passe enregistrés ne sont pas touchés. Les navigateurs ouverts sont fermés.</li>
       <li><strong>Word, Excel et PowerPoint</strong> : efface la liste des documents récents, épinglés compris. Ces logiciels sont fermés <em>sans enregistrer</em>.</li>
       <li><strong>Explorateur de fichiers</strong> : vide l'Accès rapide et les éléments récents, qui pointeraient sinon vers les fichiers supprimés, puis redémarre l'explorateur (la barre des tâches disparaît un instant). Les dossiers épinglés reviennent aux valeurs par défaut.</li>
-      <li><strong>Le script lui-même</strong> : lancé depuis Téléchargements, il se supprime à la fin. Lancé depuis une clé USB ou un autre dossier, il est conservé.</li>
+      <li><strong>Le script lui-même</strong> : lancé depuis Téléchargements ou le Bureau, il se supprime à la fin. Lancé depuis une clé USB ou un autre dossier, il est conservé.</li>
     </ul>
     <p><strong>Mode d'emploi</strong></p>
     <ol>
       <li>Téléchargez le script. Si le navigateur affiche un avertissement, choisissez <em>Conserver</em>.</li>
       <li>Double-cliquez sur le fichier, avec le compte de la session à nettoyer (pas en administrateur).</li>
-      <li>Le script <strong>affiche la liste</strong> de ce qui sera supprimé (dossiers du Bureau, contenu des Téléchargements et des Documents) : vérifiez-la.</li>
+      <li>Le script <strong>affiche la liste</strong> de ce qui sera supprimé (contenu du Bureau, des Téléchargements et des Documents) : vérifiez-la.</li>
       <li>Tapez <kbd>O</kbd> pour confirmer, ou <kbd>N</kbd> pour annuler sans rien supprimer. À la fin du nettoyage, la fenêtre se ferme toute seule.</li>
     </ol>
     <div class="file" style="margin-top:12px">Fichier : <a href="Outils/Nettoyage_poste_formation.bat" download>Nettoyage_poste_formation.bat</a></div>
@@ -236,18 +236,19 @@ title Nettoyage du poste de formation
 
 rem ====================================================================
 rem  Nettoyage d&#x27;un poste de formation, en fin de session
-rem  1. Supprime les DOSSIERS du Bureau (fichiers et raccourcis conservés)
+rem  1. Vide le Bureau : seuls les raccourcis (.lnk, .url) sont conservés
 rem  2. Vide le dossier Téléchargements
 rem  3. Vide le dossier Documents
 rem  4. Vide la Corbeille
 rem  5. Navigateurs Firefox, Edge et Chrome : efface l&#x27;historique, les
-rem     favoris, les onglets récents, les saisies de formulaires et les
-rem     cookies (mots de passe conservés)
+rem     favoris, les onglets récents, les saisies de formulaires, les
+rem     cookies, les données des sites (stockage local) et le cache
+rem     (mots de passe conservés)
 rem  6. Efface les documents récents de Word, Excel et PowerPoint
 rem  7. Réinitialise l&#x27;Accès rapide et les éléments récents de l&#x27;explorateur,
 rem     puis redémarre l&#x27;explorateur
-rem  8. Si le script a été lancé depuis Téléchargements, il se supprime
-rem     lui-même à la fin
+rem  8. Si le script a été lancé depuis Téléchargements ou le Bureau, il se
+rem     supprime lui-même à la fin
 rem  A lancer par double-clic, avec le compte de la session à nettoyer
 rem  (pas en tant qu&#x27;administrateur).
 rem  (c) 2026 Sébastien CLÉMENT - licence CC BY-NC-SA 4.0
@@ -291,31 +292,27 @@ if not exist &quot;%DOCS%\&quot; set &quot;DOCOK=&quot;
 rem --- Le script est-il dans Téléchargements ? (pour se supprimer à la fin) ---
 set &quot;SELFDEL=&quot;
 if defined DLOK if /I &quot;%~dp0&quot;==&quot;%DL%\&quot; set &quot;SELFDEL=1&quot;
+if /I &quot;%~dp0&quot;==&quot;%DESK%\&quot; set &quot;SELFDEL=1&quot;
 
 echo.
 echo  ================================================================
 echo   NETTOYAGE DU POSTE DE FORMATION
 echo  ================================================================
 echo.
-echo  Bureau : %DESK%
-echo  Dossiers qui seront SUPPRIMÉS définitivement :
-set /a NDIR=0
-if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do (
-    echo     - %%~nxD
-    set /a NDIR+=1
-)
-if %NDIR%==0 echo     (aucun dossier)
+call :lister &quot;Bureau (les raccourcis sont conservés)&quot; &quot;%DESK%&quot; raccourcis
 echo.
 if defined DLOK (call :lister &quot;Téléchargements&quot; &quot;%DL%&quot;) else (echo  Téléchargements : dossier introuvable ou inattendu, non traité.)
-if defined SELFDEL echo     + ce script lui-même, une fois le nettoyage terminé
+echo.
+if defined SELFDEL echo  + ce script lui-même, une fois le nettoyage terminé
 echo.
 if defined DOCOK (call :lister &quot;Documents&quot; &quot;%DOCS%&quot;) else (echo  Documents : dossier introuvable ou inattendu, non traité.)
 echo.
 echo  Corbeille : elle sera vidée.
 echo.
 echo  Navigateurs Firefox, Edge et Chrome : historique, favoris, onglets
-echo  récents, saisies de formulaires et cookies seront effacés (les sites
-echo  demanderont de se reconnecter). Mots de passe conservés.
+echo  récents, saisies de formulaires, cookies, données des sites et cache
+echo  seront effacés (les sites demanderont de se reconnecter).
+echo  Mots de passe conservés.
 echo  Les navigateurs ouverts seront fermés.
 echo.
 echo  Word, Excel et PowerPoint : listes des documents récents effacées
@@ -328,13 +325,10 @@ echo.
 choice /C ON /N /M &quot; Confirmer le nettoyage ? [O]ui / [N]on : &quot;
 if errorlevel 2 goto :annule
 
-rem --- 1. Dossiers du Bureau ---
+rem --- 1. Bureau (raccourcis conservés) ---
 echo.
-echo  [1/7] Suppression des dossiers du Bureau...
-set /a NOK=0
-set /a NKO=0
-if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do call :suppr &quot;%%D&quot;
-echo     %NOK% dossier(s) supprimé(s), %NKO% échec(s).
+echo  [1/7] Nettoyage du Bureau...
+call :vider &quot;%DESK%&quot; raccourcis
 
 rem --- 2. Téléchargements ---
 echo.
@@ -362,6 +356,7 @@ timeout /t 3 /nobreak &gt;nul
 set /a NPROF=0
 rem Firefox (installation classique, puis version du Microsoft Store)
 call :ff_root &quot;%APPDATA%\Mozilla\Firefox\Profiles&quot;
+for /d %%P in (&quot;%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*&quot;) do if exist &quot;%%~P\cache2\&quot; rd /s /q &quot;%%~P\cache2&quot; 2&gt;nul
 for /d %%S in (&quot;%LOCALAPPDATA%\Packages\Mozilla.Firefox_*&quot;) do call :ff_root &quot;%%S\LocalCache\Roaming\Mozilla\Firefox\Profiles&quot;
 rem Edge et Chrome
 call :chromium_root &quot;Edge&quot; &quot;%LOCALAPPDATA%\Microsoft\Edge\User Data&quot;
@@ -409,27 +404,40 @@ rem  Sous-programmes
 rem ==================================================================
 
 :lister
-rem %1 = nom affiché, %2 = dossier ; liste son contenu (sauf desktop.ini et ce script)
+rem %1 = nom affiché, %2 = dossier, %3 = &quot;raccourcis&quot; pour conserver les .lnk et .url
 echo  %~1 : %~2
 echo  Contenu qui sera SUPPRIMÉ définitivement :
 set /a NL=0
-for /f &quot;eol=| delims=&quot; %%F in (&#x27;dir /b /a &quot;%~2&quot; 2^&gt;nul&#x27;) do (
-    if /I not &quot;%%F&quot;==&quot;desktop.ini&quot; if /I not &quot;%~2\%%F&quot;==&quot;%~f0&quot; (
-        echo     - %%F
-        set /a NL+=1
-    )
-)
+set &quot;GARDE=%~3&quot;
+for /f &quot;eol=| delims=&quot; %%F in (&#x27;dir /b /a &quot;%~2&quot; 2^&gt;nul&#x27;) do call :filtre &quot;%~2&quot; &quot;%%F&quot; lister
 if %NL%==0 echo     (rien à supprimer)
 exit /b
 
 :vider
-rem Vide un dossier, sauf desktop.ini et ce script
+rem %1 = dossier, %2 = &quot;raccourcis&quot; pour conserver les .lnk et .url
 set /a NOK=0
 set /a NKO=0
-for /f &quot;eol=| delims=&quot; %%F in (&#x27;dir /b /a &quot;%~1&quot; 2^&gt;nul&#x27;) do (
-    if /I not &quot;%%F&quot;==&quot;desktop.ini&quot; if /I not &quot;%~1\%%F&quot;==&quot;%~f0&quot; call :suppr &quot;%~1\%%F&quot;
-)
+set &quot;GARDE=%~2&quot;
+for /f &quot;eol=| delims=&quot; %%F in (&#x27;dir /b /a &quot;%~1&quot; 2^&gt;nul&#x27;) do call :filtre &quot;%~1&quot; &quot;%%F&quot; vider
 echo     %NOK% élément(s) supprimé(s), %NKO% échec(s).
+exit /b
+
+:filtre
+rem %1 = dossier, %2 = nom, %3 = lister ou vider. Ignore desktop.ini, ce script
+rem et, si demandé, les raccourcis.
+if /I &quot;%~2&quot;==&quot;desktop.ini&quot; exit /b
+if /I &quot;%~1\%~2&quot;==&quot;%~f0&quot; exit /b
+if /I &quot;%GARDE%&quot;==&quot;raccourcis&quot; if /I &quot;%~x2&quot;==&quot;.lnk&quot; exit /b
+if /I &quot;%GARDE%&quot;==&quot;raccourcis&quot; if /I &quot;%~x2&quot;==&quot;.url&quot; exit /b
+if &quot;%~3&quot;==&quot;vider&quot; goto :suppr_via_filtre
+set /a NL+=1
+set &quot;NOM=%~2&quot;
+setlocal EnableDelayedExpansion
+echo     - !NOM!
+endlocal
+exit /b
+:suppr_via_filtre
+call :suppr &quot;%~1\%~2&quot;
 exit /b
 
 :suppr
@@ -463,6 +471,11 @@ rem Sans cela, Firefox restaurerait les favoris depuis ses sauvegardes
 for %%G in (bookmarkbackups sessionstore-backups) do (
     if exist &quot;%~1\%%G\&quot; rd /s /q &quot;%~1\%%G&quot; 2&gt;nul
 )
+rem Données des sites (stockage local) : uniquement les sites web, pas les extensions
+for %%F in (webappsstore.sqlite webappsstore.sqlite-wal webappsstore.sqlite-shm) do (
+    if exist &quot;%~1\%%F&quot; del /f /q &quot;%~1\%%F&quot; 2&gt;nul
+)
+for /d %%S in (&quot;%~1\storage\default\http*&quot;) do rd /s /q &quot;%%~S&quot; 2&gt;nul
 set &quot;NOM=%~nx1&quot;
 if exist &quot;%~1\places.sqlite&quot; goto :ff_ko
 set /a NPROF+=1
@@ -489,6 +502,10 @@ for %%F in (&quot;Network\Cookies&quot; &quot;Network\Cookies-journal&quot; &quo
     if exist &quot;%~2\%%~F&quot; del /f /q &quot;%~2\%%~F&quot; 2&gt;nul
 )
 if exist &quot;%~2\Sessions\&quot; rd /s /q &quot;%~2\Sessions&quot; 2&gt;nul
+rem Données des sites (stockage local) et cache
+for %%G in (&quot;Local Storage&quot; &quot;Session Storage&quot; &quot;IndexedDB&quot; &quot;Service Worker&quot; &quot;WebStorage&quot; &quot;Cache&quot; &quot;Code Cache&quot; &quot;GPUCache&quot;) do (
+    if exist &quot;%~2\%%~G\&quot; rd /s /q &quot;%~2\%%~G&quot; 2&gt;nul
+)
 set &quot;NOM=%~nx2&quot;
 if exist &quot;%~2\History&quot; goto :chromium_ko
 set /a NPROF+=1
