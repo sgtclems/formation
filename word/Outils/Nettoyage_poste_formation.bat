@@ -10,11 +10,12 @@ rem  2. Vide le dossier Téléchargements
 rem  3. Vide le dossier Documents
 rem  4. Vide la Corbeille
 rem  5. Navigateurs Firefox, Edge et Chrome : efface l'historique, les
-rem     favoris, les onglets récents et les saisies de formulaires
-rem     (mots de passe et cookies conservés)
-rem  6. Réinitialise l'Accès rapide et les éléments récents de l'explorateur,
+rem     favoris, les onglets récents, les saisies de formulaires et les
+rem     cookies (mots de passe conservés)
+rem  6. Efface les documents récents de Word, Excel et PowerPoint
+rem  7. Réinitialise l'Accès rapide et les éléments récents de l'explorateur,
 rem     puis redémarre l'explorateur
-rem  7. Si le script a été lancé depuis Téléchargements, il se supprime
+rem  8. Si le script a été lancé depuis Téléchargements, il se supprime
 rem     lui-même à la fin
 rem  A lancer par double-clic, avec le compte de la session à nettoyer
 rem  (pas en tant qu'administrateur).
@@ -82,8 +83,12 @@ echo.
 echo  Corbeille : elle sera vidée.
 echo.
 echo  Navigateurs Firefox, Edge et Chrome : historique, favoris, onglets
-echo  récents et saisies de formulaires seront effacés. Mots de passe et
-echo  cookies conservés. Les navigateurs ouverts seront fermés.
+echo  récents, saisies de formulaires et cookies seront effacés (les sites
+echo  demanderont de se reconnecter). Mots de passe conservés.
+echo  Les navigateurs ouverts seront fermés.
+echo.
+echo  Word, Excel et PowerPoint : listes des documents récents effacées
+echo  (épinglés compris). Ces logiciels seront fermés SANS enregistrer.
 echo.
 echo  Accès rapide et éléments récents : réinitialisés (les dossiers
 echo  épinglés reviennent aux valeurs par défaut). L'explorateur de
@@ -94,7 +99,7 @@ if errorlevel 2 goto :annule
 
 rem --- 1. Dossiers du Bureau ---
 echo.
-echo  [1/6] Suppression des dossiers du Bureau...
+echo  [1/7] Suppression des dossiers du Bureau...
 set /a NOK=0
 set /a NKO=0
 if exist "%DESK%\" for /d %%D in ("%DESK%\*") do call :suppr "%%D"
@@ -102,23 +107,23 @@ echo     %NOK% dossier(s) supprimé(s), %NKO% échec(s).
 
 rem --- 2. Téléchargements ---
 echo.
-echo  [2/6] Nettoyage du dossier Téléchargements...
+echo  [2/7] Nettoyage du dossier Téléchargements...
 if defined DLOK (call :vider "%DL%") else (echo     Ignoré.)
 
 rem --- 3. Documents ---
 echo.
-echo  [3/6] Nettoyage du dossier Documents...
+echo  [3/7] Nettoyage du dossier Documents...
 if defined DOCOK (call :vider "%DOCS%") else (echo     Ignoré.)
 
 rem --- 4. Corbeille ---
 echo.
-echo  [4/6] Vidage de la Corbeille...
+echo  [4/7] Vidage de la Corbeille...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Clear-RecycleBin -Force -ErrorAction SilentlyContinue" >nul 2>&1
 echo     Corbeille vidée.
 
 rem --- 5. Navigateurs ---
 echo.
-echo  [5/6] Purge des navigateurs...
+echo  [5/7] Purge des navigateurs...
 for %%X in (firefox.exe msedge.exe chrome.exe) do (
     tasklist /FI "IMAGENAME eq %%X" 2>nul | find /I "%%X" >nul && taskkill /IM %%X /F >nul 2>&1
 )
@@ -132,9 +137,19 @@ call :chromium_root "Edge" "%LOCALAPPDATA%\Microsoft\Edge\User Data"
 call :chromium_root "Chrome" "%LOCALAPPDATA%\Google\Chrome\User Data"
 if %NPROF%==0 (echo     Aucun profil de navigateur trouvé.) else (echo     %NPROF% profil^(s^) de navigateur nettoyé^(s^).)
 
-rem --- 6. Accès rapide et éléments récents ---
+rem --- 6. Documents récents de Word, Excel et PowerPoint ---
 echo.
-echo  [6/6] Accès rapide et éléments récents...
+echo  [6/7] Documents récents de Word, Excel et PowerPoint...
+rem Les logiciels sont fermés d'abord : sinon ils réécriraient leur liste en se fermant
+for %%X in (WINWORD.EXE EXCEL.EXE POWERPNT.EXE) do taskkill /IM %%X /F >nul 2>&1
+timeout /t 2 /nobreak >nul
+for %%V in (15.0 16.0) do for %%A in (Word Excel PowerPoint) do for %%K in ("User MRU" "File MRU" "Place MRU") do reg delete "HKCU\Software\Microsoft\Office\%%V\%%A\%%~K" /f >nul 2>&1
+if exist "%APPDATA%\Microsoft\Office\Recent\" del /f /q "%APPDATA%\Microsoft\Office\Recent\*" 2>nul
+echo     Listes des documents récents effacées.
+
+rem --- 7. Accès rapide et éléments récents ---
+echo.
+echo  [7/7] Accès rapide et éléments récents...
 set "REC=%APPDATA%\Microsoft\Windows\Recent"
 rem L'explorateur est fermé d'abord : sinon il réécrirait sa liste en se fermant
 taskkill /IM explorer.exe /F >nul 2>&1
@@ -213,8 +228,8 @@ for /d %%P in ("%~1\*") do call :ff_profile "%%~P"
 exit /b
 
 :ff_profile
-rem Historique et favoris (places), icônes, saisies, onglets récents
-for %%F in (places.sqlite places.sqlite-wal places.sqlite-shm favicons.sqlite favicons.sqlite-wal favicons.sqlite-shm formhistory.sqlite sessionstore.jsonlz4) do (
+rem Historique et favoris (places), icônes, saisies, onglets récents, cookies
+for %%F in (places.sqlite places.sqlite-wal places.sqlite-shm favicons.sqlite favicons.sqlite-wal favicons.sqlite-shm formhistory.sqlite sessionstore.jsonlz4 cookies.sqlite cookies.sqlite-wal cookies.sqlite-shm) do (
     if exist "%~1\%%F" del /f /q "%~1\%%F" 2>nul
 )
 rem Sans cela, Firefox restaurerait les favoris depuis ses sauvegardes
@@ -242,8 +257,8 @@ exit /b
 
 :chromium_profile
 rem Historique, téléchargements, sites visités, favoris et leurs sauvegardes,
-rem icônes, onglets récents, saisies de formulaires (Web Data)
-for %%F in ("History" "History-journal" "Visited Links" "Top Sites" "Top Sites-journal" "Shortcuts" "Shortcuts-journal" "Favicons" "Favicons-journal" "Bookmarks" "Bookmarks.bak" "Bookmarks.msbak" "Web Data" "Web Data-journal" "Network Action Predictor" "Network Action Predictor-journal" "Current Session" "Current Tabs" "Last Session" "Last Tabs") do (
+rem icônes, onglets récents, saisies de formulaires (Web Data), cookies
+for %%F in ("Network\Cookies" "Network\Cookies-journal" "Cookies" "Cookies-journal" "History" "History-journal" "Visited Links" "Top Sites" "Top Sites-journal" "Shortcuts" "Shortcuts-journal" "Favicons" "Favicons-journal" "Bookmarks" "Bookmarks.bak" "Bookmarks.msbak" "Web Data" "Web Data-journal" "Network Action Predictor" "Network Action Predictor-journal" "Current Session" "Current Tabs" "Last Session" "Last Tabs") do (
     if exist "%~2\%%~F" del /f /q "%~2\%%~F" 2>nul
 )
 if exist "%~2\Sessions\" rd /s /q "%~2\Sessions" 2>nul
