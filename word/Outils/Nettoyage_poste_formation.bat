@@ -160,11 +160,7 @@ if exist "%REC%\CustomDestinations\" del /f /q "%REC%\CustomDestinations\*" 2>nu
 start "" explorer.exe
 echo     Accès rapide réinitialisé, explorateur redémarré.
 
-echo.
-echo  Nettoyage terminé.
-if defined SELFDEL echo  Ce script va maintenant se supprimer lui-même.
-echo.
-pause
+rem Fin : la fenêtre se ferme d'elle-même, sans attendre d'appui sur une touche
 if not defined SELFDEL exit /b 0
 rem Auto-suppression : uniquement si le script se trouve dans Téléchargements.
 rem "(goto)" termine le script avant que "del" ne supprime son fichier.
@@ -173,8 +169,8 @@ rem "(goto)" termine le script avant que "del" ne supprime son fichier.
 :annule
 echo.
 echo  Nettoyage annulé : rien n'a été supprimé.
-echo.
-pause
+echo  Cette fenêtre se ferme dans 3 secondes.
+timeout /t 3 /nobreak >nul
 exit /b 1
 
 rem ==================================================================

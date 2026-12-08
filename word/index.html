@@ -225,7 +225,7 @@ td.empty{text-align:center;color:var(--muted)}
       <li>Téléchargez le script. Si le navigateur affiche un avertissement, choisissez <em>Conserver</em>.</li>
       <li>Double-cliquez sur le fichier, avec le compte de la session à nettoyer (pas en administrateur).</li>
       <li>Le script <strong>affiche la liste</strong> de ce qui sera supprimé (dossiers du Bureau, contenu des Téléchargements et des Documents) : vérifiez-la.</li>
-      <li>Tapez <kbd>O</kbd> pour confirmer, ou <kbd>N</kbd> pour annuler sans rien supprimer.</li>
+      <li>Tapez <kbd>O</kbd> pour confirmer, ou <kbd>N</kbd> pour annuler sans rien supprimer. À la fin du nettoyage, la fenêtre se ferme toute seule.</li>
     </ol>
     <div class="file" style="margin-top:12px">Fichier : <a href="Outils/Nettoyage_poste_formation.bat" download>Nettoyage_poste_formation.bat</a></div>
     <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--accent);font-weight:600">Voir le contenu du script</summary>
@@ -391,11 +391,7 @@ if exist &quot;%REC%\CustomDestinations\&quot; del /f /q &quot;%REC%\CustomDesti
 start &quot;&quot; explorer.exe
 echo     Accès rapide réinitialisé, explorateur redémarré.
 
-echo.
-echo  Nettoyage terminé.
-if defined SELFDEL echo  Ce script va maintenant se supprimer lui-même.
-echo.
-pause
+rem Fin : la fenêtre se ferme d&#x27;elle-même, sans attendre d&#x27;appui sur une touche
 if not defined SELFDEL exit /b 0
 rem Auto-suppression : uniquement si le script se trouve dans Téléchargements.
 rem &quot;(goto)&quot; termine le script avant que &quot;del&quot; ne supprime son fichier.
@@ -404,8 +400,8 @@ rem &quot;(goto)&quot; termine le script avant que &quot;del&quot; ne supprime s
 :annule
 echo.
 echo  Nettoyage annulé : rien n&#x27;a été supprimé.
-echo.
-pause
+echo  Cette fenêtre se ferme dans 3 secondes.
+timeout /t 3 /nobreak &gt;nul
 exit /b 1
 
 rem ==================================================================
