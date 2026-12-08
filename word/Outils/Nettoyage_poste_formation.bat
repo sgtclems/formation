@@ -152,7 +152,7 @@ rem %1 = nom affiché, %2 = dossier ; liste son contenu (sauf desktop.ini et ce 
 echo  %~1 : %~2
 echo  Contenu qui sera SUPPRIMÉ définitivement :
 set /a NL=0
-for /f "delims=" %%F in ('dir /b /a "%~2" 2^>nul') do (
+for /f "eol=| delims=" %%F in ('dir /b /a "%~2" 2^>nul') do (
     if /I not "%%F"=="desktop.ini" if /I not "%~2\%%F"=="%~f0" (
         echo     - %%F
         set /a NL+=1
@@ -165,25 +165,27 @@ exit /b
 rem Vide un dossier, sauf desktop.ini et ce script
 set /a NOK=0
 set /a NKO=0
-for /f "delims=" %%F in ('dir /b /a "%~1" 2^>nul') do (
+for /f "eol=| delims=" %%F in ('dir /b /a "%~1" 2^>nul') do (
     if /I not "%%F"=="desktop.ini" if /I not "%~1\%%F"=="%~f0" call :suppr "%~1\%%F"
 )
 echo     %NOK% élément(s) supprimé(s), %NKO% échec(s).
 exit /b
 
 :suppr
-if exist "%~1\" (
-    rd /s /q "%~1" 2>nul
-) else (
-    del /f /q /a "%~1" 2>nul
-)
-if exist "%~1" (
-    echo     ÉCHEC : %~nx1 ^(fichier peut-être encore ouvert^)
-    set /a NKO+=1
-) else (
-    echo     supprimé : %~nx1
-    set /a NOK+=1
-)
+rem Le nom est affiché via !NOM! : parenthèses, & ou ^ dans un nom ne perturbent plus le script
+set "NOM=%~nx1"
+if exist "%~1\" (rd /s /q "%~1" 2>nul) else (del /f /q /a "%~1" 2>nul)
+if exist "%~1" goto :suppr_ko
+set /a NOK+=1
+setlocal EnableDelayedExpansion
+echo     supprimé : !NOM!
+endlocal
+exit /b
+:suppr_ko
+set /a NKO+=1
+setlocal EnableDelayedExpansion
+echo     ÉCHEC : !NOM! ^(fichier peut-être encore ouvert^)
+endlocal
 exit /b
 
 :ff_root
@@ -200,12 +202,17 @@ rem Sans cela, Firefox restaurerait les favoris depuis ses sauvegardes
 for %%G in (bookmarkbackups sessionstore-backups) do (
     if exist "%~1\%%G\" rd /s /q "%~1\%%G" 2>nul
 )
-if exist "%~1\places.sqlite" (
-    echo     ÉCHEC Firefox : %~nx1 ^(navigateur encore ouvert ?^)
-) else (
-    echo     Firefox nettoyé : %~nx1
-    set /a NPROF+=1
-)
+set "NOM=%~nx1"
+if exist "%~1\places.sqlite" goto :ff_ko
+set /a NPROF+=1
+setlocal EnableDelayedExpansion
+echo     Firefox nettoyé : !NOM!
+endlocal
+exit /b
+:ff_ko
+setlocal EnableDelayedExpansion
+echo     ÉCHEC Firefox : !NOM! ^(navigateur encore ouvert ?^)
+endlocal
 exit /b
 
 :chromium_root
@@ -221,10 +228,15 @@ for %%F in ("History" "History-journal" "Visited Links" "Top Sites" "Top Sites-j
     if exist "%~2\%%~F" del /f /q "%~2\%%~F" 2>nul
 )
 if exist "%~2\Sessions\" rd /s /q "%~2\Sessions" 2>nul
-if exist "%~2\History" (
-    echo     ÉCHEC %~1 : %~nx2 ^(navigateur encore ouvert ?^)
-) else (
-    echo     %~1 nettoyé : %~nx2
-    set /a NPROF+=1
-)
+set "NOM=%~nx2"
+if exist "%~2\History" goto :chromium_ko
+set /a NPROF+=1
+setlocal EnableDelayedExpansion
+echo     %~1 nettoyé : !NOM!
+endlocal
+exit /b
+:chromium_ko
+setlocal EnableDelayedExpansion
+echo     ÉCHEC %~1 : !NOM! ^(navigateur encore ouvert ?^)
+endlocal
 exit /b
