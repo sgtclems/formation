@@ -209,19 +209,20 @@ td.empty{text-align:center;color:var(--muted)}
 <div class="panel solo" id="p-fin" role="tabpanel" aria-labelledby="tab-fin" hidden>
   <section>
     <h2>Nettoyer le poste en fin de session</h2>
-    <div class="tip"><b>Réservé aux postes de formation.</b> Ce script supprime définitivement des données. Ne le lancez pas sur votre ordinateur personnel ou professionnel.</div>
+    <div class="tip"><b>Réservé aux postes de formation.</b> Ce script supprime définitivement des données, y compris le contenu des Documents et de la Corbeille. Ne le lancez pas sur votre ordinateur personnel ou professionnel.</div>
     <p>Le script <strong>Nettoyage_poste_formation.bat</strong> remet le poste à zéro pour le groupe suivant :</p>
     <ul>
       <li><strong>Bureau</strong> : supprime tous les <em>dossiers</em> posés sur le Bureau de la session (les fichiers et raccourcis sont conservés).</li>
-      <li><strong>Téléchargements</strong> : vide entièrement le dossier Téléchargements.</li>
-      <li><strong>Firefox</strong> : efface l'historique, les favoris, les onglets récents et les saisies de formulaires. Les mots de passe et les cookies ne sont pas touchés. Firefox est fermé s'il est ouvert.</li>
+      <li><strong>Téléchargements</strong> et <strong>Documents</strong> : vide entièrement ces deux dossiers.</li>
+      <li><strong>Corbeille</strong> : la vide.</li>
+      <li><strong>Navigateurs Firefox, Edge et Chrome</strong> : efface l'historique (téléchargements compris), les favoris, les onglets récents et les saisies de formulaires. Les mots de passe et les cookies ne sont pas touchés. Les navigateurs ouverts sont fermés.</li>
       <li><strong>Le script lui-même</strong> : lancé depuis Téléchargements, il se supprime à la fin. Lancé depuis une clé USB ou un autre dossier, il est conservé.</li>
     </ul>
     <p><strong>Mode d'emploi</strong></p>
     <ol>
       <li>Téléchargez le script. Si le navigateur affiche un avertissement, choisissez <em>Conserver</em>.</li>
       <li>Double-cliquez sur le fichier, avec le compte de la session à nettoyer (pas en administrateur).</li>
-      <li>Le script <strong>affiche la liste</strong> de ce qui sera supprimé (dossiers du Bureau et contenu des Téléchargements) : vérifiez-la.</li>
+      <li>Le script <strong>affiche la liste</strong> de ce qui sera supprimé (dossiers du Bureau, contenu des Téléchargements et des Documents) : vérifiez-la.</li>
       <li>Tapez <kbd>O</kbd> pour confirmer, ou <kbd>N</kbd> pour annuler sans rien supprimer.</li>
     </ol>
     <div class="file" style="margin-top:12px">Fichier : <a href="Outils/Nettoyage_poste_formation.bat" download>Nettoyage_poste_formation.bat</a></div>
@@ -233,12 +234,14 @@ title Nettoyage du poste de formation
 
 rem ====================================================================
 rem  Nettoyage d&#x27;un poste de formation, en fin de session
-rem  1. Supprime les DOSSIERS du Bureau de l&#x27;utilisateur connecté
-rem     (les fichiers et raccourcis posés sur le Bureau sont conservés)
+rem  1. Supprime les DOSSIERS du Bureau (fichiers et raccourcis conservés)
 rem  2. Vide le dossier Téléchargements
-rem  3. Purge Firefox : historique, favoris, onglets récents, saisies
-rem     de formulaires (mots de passe et cookies conservés)
-rem  4. Si le script a été lancé depuis Téléchargements, il se supprime
+rem  3. Vide le dossier Documents
+rem  4. Vide la Corbeille
+rem  5. Navigateurs Firefox, Edge et Chrome : efface l&#x27;historique, les
+rem     favoris, les onglets récents et les saisies de formulaires
+rem     (mots de passe et cookies conservés)
+rem  6. Si le script a été lancé depuis Téléchargements, il se supprime
 rem     lui-même à la fin
 rem  A lancer par double-clic, avec le compte de la session à nettoyer
 rem  (pas en tant qu&#x27;administrateur).
@@ -247,15 +250,16 @@ rem ====================================================================
 
 set &quot;SHF=HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders&quot;
 
-rem --- Emplacement réel du Bureau (gère la redirection vers OneDrive) ---
+rem --- Emplacements réels (gère la redirection vers OneDrive) ---
 set &quot;DESK=&quot;
 for /f &quot;skip=2 tokens=2,*&quot; %%A in (&#x27;reg query &quot;%SHF%&quot; /v Desktop 2^&gt;nul&#x27;) do call set &quot;DESK=%%B&quot;
 if not defined DESK set &quot;DESK=%USERPROFILE%\Desktop&quot;
-
-rem --- Emplacement réel du dossier Téléchargements ---
 set &quot;DL=&quot;
 for /f &quot;skip=2 tokens=2,*&quot; %%A in (&#x27;reg query &quot;%SHF%&quot; /v {374DE290-123F-4565-9164-39C4925E467B} 2^&gt;nul&#x27;) do call set &quot;DL=%%B&quot;
 if not defined DL set &quot;DL=%USERPROFILE%\Downloads&quot;
+set &quot;DOCS=&quot;
+for /f &quot;skip=2 tokens=2,*&quot; %%A in (&#x27;reg query &quot;%SHF%&quot; /v Personal 2^&gt;nul&#x27;) do call set &quot;DOCS=%%B&quot;
+if not defined DOCS set &quot;DOCS=%USERPROFILE%\Documents&quot;
 
 rem --- Garde-fou : on ne travaille que sur un dossier &quot;Desktop&quot; ou &quot;Bureau&quot; ---
 for %%I in (&quot;%DESK%&quot;) do set &quot;DNAME=%%~nxI&quot;
@@ -269,11 +273,15 @@ if /I not &quot;%DNAME%&quot;==&quot;Desktop&quot; if /I not &quot;%DNAME%&quot;
     exit /b 2
 )
 
-rem --- Garde-fou : Téléchargements ignoré si son nom est inattendu ---
+rem --- Garde-fous : Téléchargements et Documents ignorés si leur nom est inattendu ---
 set &quot;DLOK=1&quot;
 for %%I in (&quot;%DL%&quot;) do set &quot;LNAME=%%~nxI&quot;
 if /I not &quot;%LNAME%&quot;==&quot;Downloads&quot; if /I not &quot;%LNAME%&quot;==&quot;Téléchargements&quot; set &quot;DLOK=&quot;
 if not exist &quot;%DL%\&quot; set &quot;DLOK=&quot;
+set &quot;DOCOK=1&quot;
+for %%I in (&quot;%DOCS%&quot;) do set &quot;ONAME=%%~nxI&quot;
+if /I not &quot;%ONAME%&quot;==&quot;Documents&quot; if /I not &quot;%ONAME%&quot;==&quot;Mes documents&quot; set &quot;DOCOK=&quot;
+if not exist &quot;%DOCS%\&quot; set &quot;DOCOK=&quot;
 
 rem --- Le script est-il dans Téléchargements ? (pour se supprimer à la fin) ---
 set &quot;SELFDEL=&quot;
@@ -293,70 +301,59 @@ if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do (
 )
 if %NDIR%==0 echo     (aucun dossier)
 echo.
-if defined DLOK (
-    echo  Téléchargements : %DL%
-    echo  Contenu qui sera SUPPRIMÉ définitivement :
-) else (
-    echo  Téléchargements : dossier introuvable ou inattendu, il ne sera pas touché.
-)
-set /a NDL=0
-if defined DLOK for /f &quot;delims=&quot; %%F in (&#x27;dir /b /a &quot;%DL%&quot; 2^&gt;nul&#x27;) do (
-    if /I not &quot;%%F&quot;==&quot;desktop.ini&quot; if /I not &quot;%DL%\%%F&quot;==&quot;%~f0&quot; (
-        echo     - %%F
-        set /a NDL+=1
-    )
-)
-if defined DLOK if %NDL%==0 echo     (rien à supprimer)
+if defined DLOK (call :lister &quot;Téléchargements&quot; &quot;%DL%&quot;) else (echo  Téléchargements : dossier introuvable ou inattendu, non traité.)
 if defined SELFDEL echo     + ce script lui-même, une fois le nettoyage terminé
 echo.
-echo  Firefox : historique, favoris, onglets récents et saisies de
-echo  formulaires seront effacés. Mots de passe et cookies conservés.
-echo  Firefox sera fermé s&#x27;il est ouvert.
+if defined DOCOK (call :lister &quot;Documents&quot; &quot;%DOCS%&quot;) else (echo  Documents : dossier introuvable ou inattendu, non traité.)
+echo.
+echo  Corbeille : elle sera vidée.
+echo.
+echo  Navigateurs Firefox, Edge et Chrome : historique, favoris, onglets
+echo  récents et saisies de formulaires seront effacés. Mots de passe et
+echo  cookies conservés. Les navigateurs ouverts seront fermés.
 echo.
 choice /C ON /N /M &quot; Confirmer le nettoyage ? [O]ui / [N]on : &quot;
 if errorlevel 2 goto :annule
 
 rem --- 1. Dossiers du Bureau ---
 echo.
-echo  [1/3] Suppression des dossiers du Bureau...
+echo  [1/5] Suppression des dossiers du Bureau...
 set /a NOK=0
 set /a NKO=0
-if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do (
-    rd /s /q &quot;%%D&quot; 2&gt;nul
-    if exist &quot;%%D\&quot; (
-        echo     ÉCHEC : %%~nxD ^(un fichier est peut-être encore ouvert^)
-        set /a NKO+=1
-    ) else (
-        echo     supprimé : %%~nxD
-        set /a NOK+=1
-    )
-)
+if exist &quot;%DESK%\&quot; for /d %%D in (&quot;%DESK%\*&quot;) do call :suppr &quot;%%D&quot;
 echo     %NOK% dossier(s) supprimé(s), %NKO% échec(s).
 
 rem --- 2. Téléchargements ---
 echo.
-echo  [2/3] Nettoyage du dossier Téléchargements...
-set /a NOK=0
-set /a NKO=0
-if defined DLOK for /f &quot;delims=&quot; %%F in (&#x27;dir /b /a &quot;%DL%&quot; 2^&gt;nul&#x27;) do (
-    if /I not &quot;%%F&quot;==&quot;desktop.ini&quot; if /I not &quot;%DL%\%%F&quot;==&quot;%~f0&quot; call :suppr &quot;%DL%\%%F&quot;
-)
-if defined DLOK (echo     %NOK% élément^(s^) supprimé^(s^), %NKO% échec^(s^).) else (echo     Ignoré.)
+echo  [2/5] Nettoyage du dossier Téléchargements...
+if defined DLOK (call :vider &quot;%DL%&quot;) else (echo     Ignoré.)
 
-rem --- 3. Firefox ---
+rem --- 3. Documents ---
 echo.
-echo  [3/3] Purge de Firefox...
-tasklist /FI &quot;IMAGENAME eq firefox.exe&quot; 2&gt;nul | find /I &quot;firefox.exe&quot; &gt;nul
-if not errorlevel 1 (
-    echo     Fermeture de Firefox...
-    taskkill /IM firefox.exe /F &gt;nul 2&gt;&amp;1
-    timeout /t 3 /nobreak &gt;nul
+echo  [3/5] Nettoyage du dossier Documents...
+if defined DOCOK (call :vider &quot;%DOCS%&quot;) else (echo     Ignoré.)
+
+rem --- 4. Corbeille ---
+echo.
+echo  [4/5] Vidage de la Corbeille...
+powershell -NoProfile -ExecutionPolicy Bypass -Command &quot;Clear-RecycleBin -Force -ErrorAction SilentlyContinue&quot; &gt;nul 2&gt;&amp;1
+echo     Corbeille vidée.
+
+rem --- 5. Navigateurs ---
+echo.
+echo  [5/5] Purge des navigateurs...
+for %%X in (firefox.exe msedge.exe chrome.exe) do (
+    tasklist /FI &quot;IMAGENAME eq %%X&quot; 2&gt;nul | find /I &quot;%%X&quot; &gt;nul &amp;&amp; taskkill /IM %%X /F &gt;nul 2&gt;&amp;1
 )
+timeout /t 3 /nobreak &gt;nul
 set /a NPROF=0
-call :purge_root &quot;%APPDATA%\Mozilla\Firefox\Profiles&quot;
-rem Version de Firefox installée depuis le Microsoft Store
-for /d %%S in (&quot;%LOCALAPPDATA%\Packages\Mozilla.Firefox_*&quot;) do call :purge_root &quot;%%S\LocalCache\Roaming\Mozilla\Firefox\Profiles&quot;
-if %NPROF%==0 (echo     Aucun profil Firefox trouvé.) else (echo     %NPROF% profil^(s^) Firefox nettoyé^(s^).)
+rem Firefox (installation classique, puis version du Microsoft Store)
+call :ff_root &quot;%APPDATA%\Mozilla\Firefox\Profiles&quot;
+for /d %%S in (&quot;%LOCALAPPDATA%\Packages\Mozilla.Firefox_*&quot;) do call :ff_root &quot;%%S\LocalCache\Roaming\Mozilla\Firefox\Profiles&quot;
+rem Edge et Chrome
+call :chromium_root &quot;Edge&quot; &quot;%LOCALAPPDATA%\Microsoft\Edge\User Data&quot;
+call :chromium_root &quot;Chrome&quot; &quot;%LOCALAPPDATA%\Google\Chrome\User Data&quot;
+if %NPROF%==0 (echo     Aucun profil de navigateur trouvé.) else (echo     %NPROF% profil^(s^) de navigateur nettoyé^(s^).)
 
 echo.
 echo  Nettoyage terminé.
@@ -375,7 +372,34 @@ echo.
 pause
 exit /b 1
 
-rem ------------------------------------------------------------------
+rem ==================================================================
+rem  Sous-programmes
+rem ==================================================================
+
+:lister
+rem %1 = nom affiché, %2 = dossier ; liste son contenu (sauf desktop.ini et ce script)
+echo  %~1 : %~2
+echo  Contenu qui sera SUPPRIMÉ définitivement :
+set /a NL=0
+for /f &quot;delims=&quot; %%F in (&#x27;dir /b /a &quot;%~2&quot; 2^&gt;nul&#x27;) do (
+    if /I not &quot;%%F&quot;==&quot;desktop.ini&quot; if /I not &quot;%~2\%%F&quot;==&quot;%~f0&quot; (
+        echo     - %%F
+        set /a NL+=1
+    )
+)
+if %NL%==0 echo     (rien à supprimer)
+exit /b
+
+:vider
+rem Vide un dossier, sauf desktop.ini et ce script
+set /a NOK=0
+set /a NKO=0
+for /f &quot;delims=&quot; %%F in (&#x27;dir /b /a &quot;%~1&quot; 2^&gt;nul&#x27;) do (
+    if /I not &quot;%%F&quot;==&quot;desktop.ini&quot; if /I not &quot;%~1\%%F&quot;==&quot;%~f0&quot; call :suppr &quot;%~1\%%F&quot;
+)
+echo     %NOK% élément(s) supprimé(s), %NKO% échec(s).
+exit /b
+
 :suppr
 if exist &quot;%~1\&quot; (
     rd /s /q &quot;%~1&quot; 2&gt;nul
@@ -391,12 +415,12 @@ if exist &quot;%~1&quot; (
 )
 exit /b
 
-:purge_root
+:ff_root
 if not exist &quot;%~1\&quot; exit /b
-for /d %%P in (&quot;%~1\*&quot;) do call :purge_profile &quot;%%~P&quot;
+for /d %%P in (&quot;%~1\*&quot;) do call :ff_profile &quot;%%~P&quot;
 exit /b
 
-:purge_profile
+:ff_profile
 rem Historique et favoris (places), icônes, saisies, onglets récents
 for %%F in (places.sqlite places.sqlite-wal places.sqlite-shm favicons.sqlite favicons.sqlite-wal favicons.sqlite-shm formhistory.sqlite sessionstore.jsonlz4) do (
     if exist &quot;%~1\%%F&quot; del /f /q &quot;%~1\%%F&quot; 2&gt;nul
@@ -406,9 +430,30 @@ for %%G in (bookmarkbackups sessionstore-backups) do (
     if exist &quot;%~1\%%G\&quot; rd /s /q &quot;%~1\%%G&quot; 2&gt;nul
 )
 if exist &quot;%~1\places.sqlite&quot; (
-    echo     ÉCHEC : %~nx1 ^(Firefox encore ouvert ?^)
+    echo     ÉCHEC Firefox : %~nx1 ^(navigateur encore ouvert ?^)
 ) else (
-    echo     nettoyé : %~nx1
+    echo     Firefox nettoyé : %~nx1
+    set /a NPROF+=1
+)
+exit /b
+
+:chromium_root
+rem %1 = nom du navigateur, %2 = dossier &quot;User Data&quot; ; un profil contient un fichier Preferences
+if not exist &quot;%~2\&quot; exit /b
+for /d %%P in (&quot;%~2\*&quot;) do if exist &quot;%%~P\Preferences&quot; call :chromium_profile &quot;%~1&quot; &quot;%%~P&quot;
+exit /b
+
+:chromium_profile
+rem Historique, téléchargements, sites visités, favoris et leurs sauvegardes,
+rem icônes, onglets récents, saisies de formulaires (Web Data)
+for %%F in (&quot;History&quot; &quot;History-journal&quot; &quot;Visited Links&quot; &quot;Top Sites&quot; &quot;Top Sites-journal&quot; &quot;Shortcuts&quot; &quot;Shortcuts-journal&quot; &quot;Favicons&quot; &quot;Favicons-journal&quot; &quot;Bookmarks&quot; &quot;Bookmarks.bak&quot; &quot;Bookmarks.msbak&quot; &quot;Web Data&quot; &quot;Web Data-journal&quot; &quot;Network Action Predictor&quot; &quot;Network Action Predictor-journal&quot; &quot;Current Session&quot; &quot;Current Tabs&quot; &quot;Last Session&quot; &quot;Last Tabs&quot;) do (
+    if exist &quot;%~2\%%~F&quot; del /f /q &quot;%~2\%%~F&quot; 2&gt;nul
+)
+if exist &quot;%~2\Sessions\&quot; rd /s /q &quot;%~2\Sessions&quot; 2&gt;nul
+if exist &quot;%~2\History&quot; (
+    echo     ÉCHEC %~1 : %~nx2 ^(navigateur encore ouvert ?^)
+) else (
+    echo     %~1 nettoyé : %~nx2
     set /a NPROF+=1
 )
 exit /b
