@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les bases d'Excel</title>
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("formation-theme")||"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
+<style>
+:root{--dl:#c2410c;--dl-soft:#ffedd5;--bg:#f5f7fb;--card:#fff;--ink:#1f2328;--muted:#5f6670;--line:#d6dbe5;--accent:#2b579a;--accent-2:#3d6fc0;--accent-soft:#e4ecf8;--warn:#9a5b00;--warn-soft:#fdf1dc;--ok:#1d6f42;--ok-soft:#e3f1e8;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dl:#fb923c;--dl-soft:#3a2412;--bg:#15181d;--card:#1e2228;--ink:#e8e6e1;--muted:#a3a8ae;--line:#333a44;--accent:#7fa8e8;--accent-2:#6b97dc;--accent-soft:#1c2a40;--warn:#f0b35a;--warn-soft:#3a2c14;--ok:#5cc98a;--ok-soft:#1c3326;}}
+:root[data-theme="dark"]{--dl:#fb923c;--dl-soft:#3a2412;--bg:#15181d;--card:#1e2228;--ink:#e8e6e1;--muted:#a3a8ae;--line:#333a44;--accent:#7fa8e8;--accent-2:#6b97dc;--accent-soft:#1c2a40;--warn:#f0b35a;--warn-soft:#3a2c14;--ok:#5cc98a;--ok-soft:#1c3326;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Calibri,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{border-left:6px solid var(--accent);padding:2px 0 2px 14px}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+h1{margin:2px 0 0;font-size:25px;line-height:1.2}
+.sub{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:4px;box-shadow:inset 0 -2px 0 var(--line);margin-bottom:18px;flex-wrap:wrap}
+.tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 16px;font:600 15px/1.2 inherit;font-family:inherit;color:var(--muted);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .count{font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:1px 8px}
+.panel[hidden]{display:none}
+section,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:6px 11px;font:600 13px/1.2 inherit;font-family:inherit;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.muted{color:var(--muted)}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:middle}
+th{background:var(--accent-soft);font-size:13px}
+td.n{width:36px;text-align:right;color:var(--muted)}
+td.c,th.c{text-align:center;width:78px}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;cursor:pointer;margin:0}
+tr.present td.name{font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;margin-left:6px;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.scroll{overflow-x:auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--bg);border-radius:8px;padding:6px 12px;font-size:13px}
+.stat b{font-size:16px;color:var(--accent)}
+.progress-wrap{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px;margin-bottom:6px}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:9px;transition:width .35s ease}
+.bar.small{height:7px;margin:6px 0 2px}
+.progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}
+.progress-head strong{font-size:20px;color:var(--accent)}
+.halves{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.half{font-size:12px;color:var(--muted)}
+.half b{color:var(--ink);font-size:12.5px}
+@media (max-width:640px){.halves{grid-template-columns:repeat(2,1fr)}}
+.cnfpt{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cnfpt .box{background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px}
+.cnfpt .box b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.cnfpt ul{margin:4px 0 0;padding-left:18px}
+.daycols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:10px 0 18px}
+.daycols>.bloc{min-width:0}
+@media (max-width:700px){.daycols{grid-template-columns:1fr}}
+.exbtn{align-self:flex-start;margin:auto 0 10px;font-size:12.5px;padding:5px 10px}
+.exbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.bloc .ex[hidden]{display:none}
+.back{display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+pre.code{max-height:420px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.45 Consolas,monospace;white-space:pre}
+a.goto{color:var(--accent)}
+.solo{max-width:760px}
+.solo .bloc{min-height:0}
+.ex.levels b{display:block;margin:10px 0 2px;font-size:12.5px;color:var(--accent);text-transform:none;letter-spacing:0}
+.ex.levels ol{margin:0 0 4px}
+.ex.levels .lvnote{margin:0 0 4px;font-size:12.5px;color:var(--muted)}
+.ex.levels a.lvcorr{display:none;font:600 12px Consolas,monospace;margin:2px 0 4px;text-decoration:none;color:var(--dl);border:1px solid var(--dl);border-radius:6px;padding:2px 8px}
+.ex.levels a.lvcorr::before{content:'✓ '}
+.ex.levels a.lvcorr:hover{background:var(--dl-soft)}
+body.show-corr .ex.levels a.lvcorr{display:inline-block}
+.eval{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:auto 0 0;padding:10px;border:1px solid var(--accent);border-radius:8px;background:var(--card)}
+.eval .qr{width:96px;height:96px;flex:none;cursor:zoom-in;border-radius:4px;overflow:hidden}
+.eval .qr svg,.qrbig svg{display:block;width:100%;height:100%}
+.eval a.go{display:inline-block;padding:7px 12px;border-radius:7px;background:var(--accent);color:var(--card);text-decoration:none;font-weight:700;font-size:13.5px}
+.eval .url{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted);margin-top:6px;word-break:break-all}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;cursor:zoom-out}
+.overlay[hidden]{display:none}
+.qrbig{width:min(70vh,85vw);height:min(70vh,85vw);border-radius:8px;overflow:hidden}
+.overlay p{color:#fff;font:600 20px/1.3 "Segoe UI",sans-serif;margin:0;text-align:center}
+.bloc .exbtn~.file{margin-top:0}
+.file a.corr{display:none}
+.corr-all{display:none;text-decoration:none;color:var(--dl);border-color:var(--dl);font-size:12.5px;padding:5px 10px}
+body.show-corr .corr-all{display:inline-block}
+.corr-all:hover{background:var(--dl-soft)}
+.dlpdf{text-decoration:none;color:var(--accent);border-color:var(--accent)}
+.dlpdf:hover{background:var(--accent-soft)}
+body.show-corr .file a.corr{display:inline-block}
+.hdr-right{display:flex;align-items:center;gap:14px}
+.daylabel{font-weight:700;font-size:15px;margin:8px 0 0;color:var(--muted);display:flex;align-items:baseline;gap:10px}
+.daylabel small{font-weight:600;font-size:12px}
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;transition:border-color .2s,background .2s}
+.bloc.seen{border-color:var(--accent);background:linear-gradient(0deg,var(--accent-soft),var(--card) 55%)}
+.bloc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.bloc .code{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.bloc h3{margin:2px 0 6px;font-size:18px;line-height:1.25}
+.seen-btn{display:flex;align-items:center;gap:7px;flex:none;border:1px solid var(--line);border-radius:18px;padding:4px 11px 4px 8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;background:var(--card);user-select:none}
+.seen-btn input{width:16px;height:16px}
+.bloc.seen .seen-btn{border-color:var(--accent);color:var(--accent)}
+.ref{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ref span{font-size:11.5px;border-radius:10px;padding:1px 8px;border:1px solid var(--accent);color:var(--accent)}
+.ref span.prat{border-color:var(--warn);color:var(--warn)}
+.bloc ul{margin:0 0 10px;padding-left:18px}
+.bloc li{margin:3px 0}
+.bloc .when{font-size:12px;color:var(--accent);font-weight:600;min-height:16px}
+.bloc .ex{margin:2px 0 10px;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:13.5px}
+.bloc .ex b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.bloc .ex ol{margin:0;padding-left:18px}
+.file{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}
+.file a{font-family:Consolas,monospace;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:6px;padding:2px 8px;font-size:12.5px}
+.file a:hover{background:var(--accent-soft)}
+.file a.corr{color:var(--dl);border-color:var(--dl);font-weight:600}
+.file a.corr::before{content:'✓ '}
+.file a.corr:hover{background:var(--dl-soft)}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px;line-height:1.6}
+footer a{color:inherit}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--bg);font:600 12.5px/1.5 Consolas,monospace;text-align:center;color:var(--ink)}
+.plus{color:var(--muted);margin:0 3px}
+#kbd-table td{vertical-align:middle}
+#kbd-table td.k{white-space:nowrap;width:1%}
+#kbd-table td.cat{background:var(--accent-soft);font-weight:700;color:var(--accent);font-size:13px;letter-spacing:.03em;text-transform:uppercase}
+#kbd-table tr.lvl td.cat{background:var(--accent);color:var(--card);font-size:14px}
+.search{flex:1;min-width:220px;max-width:420px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.lvlbtns{display:flex;gap:6px;flex-wrap:wrap}
+.lvlbtns .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+td.empty{text-align:center;color:var(--muted)}
+.prompt{position:relative;margin:6px 0;padding:10px 12px 10px 12px;border-left:4px solid var(--accent);background:var(--card);border-radius:6px;font-size:13.5px;font-style:italic}
+.prompt button{float:right;margin:-2px 0 4px 8px;font-style:normal}
+.tip{margin:4px 0 10px;padding:8px 12px;border-radius:8px;background:var(--warn-soft);color:var(--ink);font-size:13px}
+.tip b{color:var(--warn)}
+.bloc .todo{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+@media print{.tabs,.toolbar .btn{display:none}.panel[hidden]{display:block}section,.card{break-inside:avoid}.progress-wrap{position:static}body{background:#fff}}
+</style>
+</head>
+<body class="show-corr">
+<main>
+<header>
+  <div class="brand">
+    <a class="back" href="../">← Toutes les formations</a>
+    <div class="kicker">Formation CNFPT · Stage T2JBY</div>
+    <h1>Les bases d'Excel</h1>
+    <div class="sub">Niveau 1 (débutant) · 2 jours · Intervenant : Sébastien CLÉMENT</div>
+  </div>
+  <div class="hdr-right">
+    <a class="btn corr-all" href="Corriges/Corriges_Excel.xlsx" download title="Tous les corrigés réunis dans un seul classeur">⬇ Tous les corrigés</a>
+    <button class="btn" id="theme" type="button" title="Basculer entre le mode clair et le mode sombre">◐ Clair / sombre</button>
+  </div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="tab-att" aria-controls="p-att" aria-selected="true">Attendus</button>
+  <button class="tab" role="tab" id="tab-prog" aria-controls="p-prog" aria-selected="false" tabindex="-1">Programme <span class="count" id="c-prog">0/7</span></button>
+  <button class="tab" role="tab" id="tab-bilan" aria-controls="p-bilan" aria-selected="false" tabindex="-1">Bilan</button>
+  <button class="tab" role="tab" id="tab-kbd" aria-controls="p-kbd" aria-selected="false" tabindex="-1">Raccourcis clavier</button>
+</div>
+
+<!-- ATTENDUS -->
+<div class="panel" id="p-att" role="tabpanel" aria-labelledby="tab-att">
+  <section>
+    <h2>Attendus de la formation : <a href="https://www.cnfpt.fr/rechercher-formation/detail/2h-87rp-P-1lg48jg-1motan0" target="_blank" rel="noopener" style="color:var(--accent);font:inherit">Les bases d'Excel – niveau 1, débutant (T2JBY)</a></h2>
+    <div class="cnfpt">
+      <div class="box"><b>Objectifs</b><ul><li>Acquérir les bases d'Excel pour réaliser et imprimer un tableau.</li><li>Adopter une méthode de travail adaptée à la construction d'un tableau.</li></ul></div>
+      <div class="box"><b>Public visé</b>Utilisateurs et utilisatrices débutants avec le tableur.<br><b style="margin-top:8px">Pré-requis</b>Avoir suivi « Découverte des outils informatiques et numériques » ou connaître les bases de l'utilisation d'un ordinateur.</div>
+      <div class="box"><b>Contenu CNFPT</b><ul><li>L'environnement et la gestion des fichiers Excel</li><li>La feuille de calcul : saisie, mise en forme, formules de calcul, fonctions simples</li><li>La gestion des classeurs et des feuilles de calcul</li><li>La représentation des informations sous forme graphique</li></ul></div>
+    </div>
+    <p class="note"><a href="#programme" class="goto" data-tab="tab-prog">Chaque bloc du programme</a> a son classeur d'exercice <strong>(.xlsx)</strong> : clic pour le télécharger, ou clic droit › <em>Enregistrer le lien sous</em> pour choisir le dossier. Si Excel affiche un bandeau jaune, cliquez sur <em>Activer la modification</em>. Chaque classeur contient <strong>4 feuilles, une par scénario</strong> : congés d'un service, frais de déplacement, inventaire informatique, communes au crible. Choisissez la vôtre et gardez-la d'un bloc à l'autre. Les données sont brutes, à mettre en forme avant de s'en servir. Agents, missions et matériels sont fictifs ; les communes viennent de l'INSEE (populations municipales en vigueur au 1er janvier 2026). Le tri et le filtre (bloc 5) s'ajoutent au contenu CNFPT : ce sont des gestes de base au quotidien. Le découpage par demi-journée est indicatif.</p>
+  </section>
+</div>
+
+<!-- PROGRAMME -->
+<div class="panel" id="p-prog" role="tabpanel" aria-labelledby="tab-prog" hidden>
+  <div class="progress-wrap">
+    <div class="card" style="margin-bottom:0">
+      <div class="progress-head"><span>Compétences vues</span><span><strong id="pct">0 %</strong> <span class="muted" id="pct-n"></span></span></div>
+      <div class="bar"><i id="bar-all"></i></div>
+      <div class="halves" id="halves"></div>
+    </div>
+  </div>
+
+
+  <div id="plan"></div>
+  <div class="toolbar" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-reset="prog" type="button">Réinitialiser la progression</button></div>
+</div>
+
+<!-- BILAN -->
+<div class="panel solo" id="p-bilan" role="tabpanel" aria-labelledby="tab-bilan" hidden><div id="bilan-zone"></div></div>
+
+<!-- RACCOURCIS -->
+<div class="panel" id="p-kbd" role="tabpanel" aria-labelledby="tab-kbd" hidden>
+  <section>
+    <div class="toolbar">
+      <input class="search" id="kbd-search" type="search" placeholder="Rechercher : copier, somme, date, F4…" aria-label="Rechercher un raccourci">
+      <a class="btn dlpdf" href="Raccourcis_Excel.pdf" download>⬇ Mémo PDF à imprimer</a>
+      <div class="lvlbtns"><button class="btn" type="button" data-lvl="all" aria-pressed="true">Tous</button><button class="btn" type="button" data-lvl="0" aria-pressed="false">Indispensables</button><button class="btn" type="button" data-lvl="1" aria-pressed="false">Pratiques</button><button class="btn" type="button" data-lvl="2" aria-pressed="false">Avancés</button></div>
+    </div>
+    <p class="muted" id="kbd-count" style="margin:0 0 8px;font-size:13px"></p>
+    <div class="scroll">
+      <table id="kbd-table">
+        <thead><tr><th>Raccourci</th><th>Fonction</th><th>Exemple d'utilisation</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Astuce : survolez un bouton du ruban avec la souris, l'infobulle affiche son raccourci. Sur Mac, remplacez généralement <kbd>Ctrl</kbd> par <kbd>Cmd</kbd> et <kbd>Alt</kbd> par <kbd>Option</kbd>.</p>
+  </section>
+</div>
+<footer>Supports, exercices, jeux de données et corrigés : © 2026 Sébastien CLÉMENT – licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (attribution, pas d'utilisation commerciale, partage dans les mêmes conditions). Données fictives, sauf les communes (source INSEE, <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" target="_blank" rel="noopener">Licence Ouverte</a>).<br>Objectifs et contenu du programme : fiche CNFPT « Les bases d'Excel (niveau 1 – débutant) » (T2JBY), non couverts par cette licence.</footer>
+</main>
+<div class="overlay" id="qr-overlay" hidden><div class="qrbig"><svg viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="QR code du questionnaire"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM11,2h1v1h-1zM12,2h1v1h-1zM13,2h1v1h-1zM16,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM11,3h1v1h-1zM18,3h1v1h-1zM19,3h1v1h-1zM20,3h1v1h-1zM22,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM11,4h1v1h-1zM12,4h1v1h-1zM16,4h1v1h-1zM17,4h1v1h-1zM19,4h1v1h-1zM20,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM11,5h1v1h-1zM13,5h1v1h-1zM15,5h1v1h-1zM20,5h1v1h-1zM21,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM12,6h1v1h-1zM13,6h1v1h-1zM14,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM21,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM12,7h1v1h-1zM17,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM22,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM11,9h1v1h-1zM15,9h1v1h-1zM17,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM21,9h1v1h-1zM2,10h1v1h-1zM5,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM10,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM17,10h1v1h-1zM22,10h1v1h-1zM23,10h1v1h-1zM25,10h1v1h-1zM2,11h1v1h-1zM3,11h1v1h-1zM5,11h1v1h-1zM6,11h1v1h-1zM7,11h1v1h-1zM9,11h1v1h-1zM12,11h1v1h-1zM14,11h1v1h-1zM15,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM22,11h1v1h-1zM24,11h1v1h-1zM27,11h1v1h-1zM30,11h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM12,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM18,12h1v1h-1zM20,12h1v1h-1zM21,12h1v1h-1zM22,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM29,12h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM6,13h1v1h-1zM9,13h1v1h-1zM11,13h1v1h-1zM12,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM17,13h1v1h-1zM18,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM24,13h1v1h-1zM25,13h1v1h-1zM26,13h1v1h-1zM28,13h1v1h-1zM29,13h1v1h-1zM2,14h1v1h-1zM3,14h1v1h-1zM4,14h1v1h-1zM7,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM13,14h1v1h-1zM16,14h1v1h-1zM18,14h1v1h-1zM19,14h1v1h-1zM21,14h1v1h-1zM24,14h1v1h-1zM27,14h1v1h-1zM29,14h1v1h-1zM30,14h1v1h-1zM4,15h1v1h-1zM5,15h1v1h-1zM10,15h1v1h-1zM14,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM19,15h1v1h-1zM20,15h1v1h-1zM22,15h1v1h-1zM23,15h1v1h-1zM4,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM11,16h1v1h-1zM13,16h1v1h-1zM14,16h1v1h-1zM15,16h1v1h-1zM16,16h1v1h-1zM23,16h1v1h-1zM25,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM29,16h1v1h-1zM30,16h1v1h-1zM3,17h1v1h-1zM4,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM9,17h1v1h-1zM10,17h1v1h-1zM11,17h1v1h-1zM13,17h1v1h-1zM14,17h1v1h-1zM17,17h1v1h-1zM18,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM22,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM25,17h1v1h-1zM27,17h1v1h-1zM29,17h1v1h-1zM3,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM15,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM23,18h1v1h-1zM25,18h1v1h-1zM29,18h1v1h-1zM3,19h1v1h-1zM5,19h1v1h-1zM6,19h1v1h-1zM10,19h1v1h-1zM14,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM23,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM27,19h1v1h-1zM30,19h1v1h-1zM2,20h1v1h-1zM4,20h1v1h-1zM6,20h1v1h-1zM8,20h1v1h-1zM9,20h1v1h-1zM12,20h1v1h-1zM16,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM25,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM4,21h1v1h-1zM5,21h1v1h-1zM7,21h1v1h-1zM9,21h1v1h-1zM12,21h1v1h-1zM13,21h1v1h-1zM16,21h1v1h-1zM19,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM26,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM2,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM12,22h1v1h-1zM13,22h1v1h-1zM14,22h1v1h-1zM20,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM28,22h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM16,23h1v1h-1zM18,23h1v1h-1zM20,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM28,23h1v1h-1zM29,23h1v1h-1zM30,23h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM12,24h1v1h-1zM20,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM29,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM14,25h1v1h-1zM16,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM30,25h1v1h-1zM2,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM14,26h1v1h-1zM17,26h1v1h-1zM18,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM30,26h1v1h-1zM2,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM10,27h1v1h-1zM12,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM17,27h1v1h-1zM20,27h1v1h-1zM21,27h1v1h-1zM24,27h1v1h-1zM25,27h1v1h-1zM26,27h1v1h-1zM27,27h1v1h-1zM28,27h1v1h-1zM29,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM11,28h1v1h-1zM12,28h1v1h-1zM13,28h1v1h-1zM14,28h1v1h-1zM15,28h1v1h-1zM19,28h1v1h-1zM20,28h1v1h-1zM21,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM11,29h1v1h-1zM13,29h1v1h-1zM14,29h1v1h-1zM19,29h1v1h-1zM21,29h1v1h-1zM22,29h1v1h-1zM24,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM29,29h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM11,30h1v1h-1zM17,30h1v1h-1zM22,30h1v1h-1zM25,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM29,30h1v1h-1z"/></svg></div><p>Questionnaire d'évaluation<br><span style="font-weight:400;font-size:16px">forms.gle/fXRAdnxwB8XKJwEE8</span></p></div>
+
+<script>
+(function(){
+var KEY='excel-bases-public';
+var state={pres:{},blocks:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);state.pres=o.pres||{};state.blocks=o.blocks||{};}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+
+/* thème */
+var root=document.documentElement;
+try{root.setAttribute('data-theme',localStorage.getItem('formation-theme')||'dark');}catch(e){root.setAttribute('data-theme','dark');}
+document.getElementById('theme').onclick=function(){
+  var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  var nx=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nx);try{localStorage.setItem('formation-theme',nx);}catch(e){}
+};
+
+
+/* blocs (contenu CNFPT et pratique de l'intervenant) */
+var D='Jeux_de_donnees/';
+var CORR={b1:'B1_Environnement_Saisie_CORRIGE.xlsx',b2:'B2_Classeurs_Feuilles_CORRIGE.xlsx',b3:'B3_Mise_en_forme_CORRIGE.xlsx',b4:'B4_Formules_Fonctions_CORRIGE.xlsx',b5:'B5_Trier_Filtrer_CORRIGE.xlsx',b6:'B6_Mise_en_page_CORRIGE.xlsx',b7:'B7_Graphiques_CORRIGE.xlsx'};
+var BLOCS=[
+ {id:'b1',half:'j1m',code:'Bloc 1',title:'Environnement, saisie et fichiers',ref:['Contenu CNFPT'],
+  pts:["Interface : ruban, classeur, feuille, cellule, barre de formule","Ajuster la largeur des colonnes","Saisir, modifier (F2), annuler, supprimer une ligne","Rechercher et remplacer","Enregistrer, ouvrir, format .xlsx"],
+  files:[['B1_Environnement_Saisie.xlsx','xlsx']],
+  ex:["Choisir sa feuille (son scénario) parmi les 4 onglets","Ajuster la largeur des colonnes : plus de ########## ni de texte coupé","Repérer la faute répétée et la corriger en une seule fois (Accueil › Rechercher et sélectionner › Remplacer, ou Ctrl+H)","Corriger une à une les autres erreurs : faute isolée, nombre saisi avec son unité, ligne en double, cellule vide à compléter","Enregistrer le classeur sous un nom clair, en vérifiant le dossier avant de valider"]},
+ {id:'b2',half:'j1m',code:'Bloc 2',title:'Gérer les classeurs et les feuilles',ref:['Contenu CNFPT'],
+  pts:["Insérer, renommer, colorer, déplacer, copier, supprimer une feuille","Naviguer entre feuilles et entre classeurs","Se déplacer dans une grande liste","Figer la ligne d'en-tête et la première colonne"],
+  files:[['B2_Classeurs_Feuilles.xlsx','xlsx']],
+  ex:["Renommer les onglets (ex. scenario_conges › Congés), les colorer, changer leur ordre","Compter les lignes de chaque liste : Ctrl+↓ pour aller en bas, Ctrl+Origine pour revenir en A1","Copier une feuille, la déplacer en dernier, puis la supprimer","Feuille inventaire (25 colonnes) : faire défiler jusqu'à « Adresse IP »… à quel matériel correspond la ligne ?","Figer la ligne 1 et la colonne A pour les garder visibles (Affichage › Figer les volets)"]},
+ {id:'b3',half:'j1a',code:'Bloc 3',title:'Mettre en forme un tableau',ref:['Contenu CNFPT'],
+  pts:["Largeurs, alignements, retour à la ligne, fusion","Bordures, remplissage, police","Formats : téléphone, code postal, date, %, monétaire €","Styles de cellule et mise sous forme de tableau"],
+  files:[['B3_Mise_en_forme.xlsx','xlsx']],
+  tip:"<b>À retenir :</b> le format change l'affichage, jamais la valeur. Comme une étiquette de prix : on peut écrire « 3 € » ou « 3,00 € », c'est toujours le même prix.",
+  ex:["Ajouter un titre au-dessus du tableau, fusionné et centré","Mettre en forme l'en-tête : gras, couleur de remplissage, retour à la ligne","Ajouter des bordures et régler les alignements","Rétablir les données mal affichées : téléphones et codes postaux sans leur zéro, dates affichées comme des nombres (46029…)","Appliquer les formats pourcentage, monétaire (€) et séparateur de milliers (Ctrl+1)"]},
+ {id:'b4',half:'j1a',code:'Bloc 4',title:'Formules et fonctions simples',ref:['Contenu CNFPT'],
+  pts:["Écrire une formule : = + − * / et parenthèses","Recopier une formule (poignée de recopie)","Références relatives et absolues ($)","SOMME, MOYENNE, MIN, MAX, NB, AUJOURDHUI"],
+  files:[['B4_Formules_Fonctions.xlsx','xlsx']],
+  tip:"<b>Le $ est une punaise :</b> il épingle la référence, qui ne bouge plus quand on recopie la formule.",
+  ex:["Compléter la valeur de référence en haut à droite, si elle est vide (droit annuel : 25 jours, taux : 0,32 €/km, TVA : 20 %)","Écrire la formule de la première ligne, en cliquant sur les cellules plutôt qu'en tapant les nombres","La recopier vers le bas avec la poignée de recopie, puis observer le résultat","Corriger l'erreur : figer la référence à la valeur du haut avec F4","Sous le tableau : total, moyenne, minimum, maximum, nombre de lignes et date du jour"]},
+ {id:'b5',half:'j2m',code:'Bloc 5',title:'Trier et filtrer une liste',ref:['!Pratique de l\'intervenant'],
+  pts:["Trier sur une colonne (croissant / décroissant)","Trier sur plusieurs niveaux","Filtres automatiques : texte, nombre, effacer","Mettre sous forme de tableau, ligne des totaux"],
+  files:[['B5_Trier_Filtrer.xlsx','xlsx']],
+  ex:["Trier la liste sur une colonne, puis sur deux niveaux (Données › Trier)","Activer les filtres (Ctrl+Maj+L), puis répondre aux questions de son scénario :","Congés : les absences pour maladie ; celles de plus de 5 jours ; le service Informatique en juillet-août","Déplacements : les missions vers Paris ; en véhicule personnel ; de plus de 100 km","Inventaire : les matériels à réformer ; achetés avant 2020 ; les PC portables Dell","Communes (Bourgogne-Franche-Comté) : les 10 plus peuplées ; celles de l'Yonne de moins de 200 habitants ; les noms en « Saint » ; une commune précise","Mettre la liste sous forme de tableau (Ctrl+L) et afficher la ligne des totaux"]},
+ {id:'b6',half:'j2m',code:'Bloc 6',title:'Mise en page et impression',ref:['Contenu CNFPT'],
+  pts:["Orientation, marges, zone d'impression","Ajuster à une page en largeur","Répéter les titres, en-tête et pied de page","Aperçu, impression, export PDF"],
+  files:[['B6_Mise_en_page.xlsx','xlsx']],
+  ex:["Ouvrir l'aperçu avant impression (Ctrl+P) : combien de pages, et dans quel ordre ?","Tableaux larges (congés, déplacements, inventaire) : orientation paysage, ajuster à une page en largeur","Longue liste (communes de l'Yonne) : portrait, ligne de titres répétée sur chaque page","Pied de page « Page x sur y »","Enregistrer en PDF (Fichier › Exporter)"]},
+ {id:'b7',half:'j2a',code:'Bloc 7',title:'Représenter les données en graphique',ref:['Contenu CNFPT'],
+  pts:["Choisir le bon type : colonnes, secteurs, courbe","Créer un graphique à partir d'un tableau","Titre, légende, étiquettes de données","Déplacer, redimensionner, modifier les couleurs"],
+  files:[['B7_Graphiques.xlsx','xlsx']],
+  ex:["Chaque feuille contient deux petits tableaux","Premier tableau : sélectionner les données, en-têtes compris, puis Insertion › Graphiques recommandés › histogramme","Second tableau : choisir le graphique adapté (secteurs pour une répartition, courbe pour une évolution dans le temps)","Trier les données avant de tracer, pour un graphique plus lisible","Ajouter un titre explicite et les étiquettes de données ; déplacer, redimensionner, changer les couleurs"]},
+ {id:'b8',half:'bilan',code:'Clôture',title:'Bilan et évaluation',ref:[],
+  pts:["Évaluation à chaud : votre avis aide à améliorer la formation."],noTodo:true,ev:true}
+];
+var PROG=BLOCS.filter(function(b){return /^j[12][ma]$/.test(b.half);});
+var HALVES=[{k:'j1m',l:'Jour 1 matin'},{k:'j1a',l:'Jour 1 après-midi'},{k:'j2m',l:'Jour 2 matin'},{k:'j2a',l:'Jour 2 après-midi'}];
+var DAYS=[{l:'Jour 1',h:['j1m','j1a']},{l:'Jour 2',h:['j2m','j2a']}];
+var SLOTL={j1m:'lun. matin',j1a:'lun. après-midi',j2m:'mar. matin',j2a:'mar. après-midi'};
+var plan=document.getElementById('plan'),halves=document.getElementById('halves'),nodes={};
+HALVES.forEach(function(h){halves.append(el('div','half','<b>'+h.l+'</b><div class="bar small"><i id="hbar-'+h.k+'"></i></div><span id="hcnt-'+h.k+'"></span>'));});
+function makeBloc(b,prog){
+    var c=el('div','bloc'),top=el('div','top'),t=el('div');
+    t.append(el('div','code',prog?b.code+' · '+(b.half.indexOf('m')>-1?'matin':'après-midi'):b.code));var h3=el('h3');h3.textContent=b.title;t.append(h3);
+    var lab=el('label','seen-btn'),cb=el('input');cb.type='checkbox';lab.append(cb,document.createTextNode('Vu'));
+    cb.onchange=function(){state.blocks[b.id]=cb.checked?{at:Date.now()}:null;save();renderProg();};
+    top.append(t);if(prog)top.append(lab);c.append(top);
+    if(b.ref.length){var rf=el('div','ref');b.ref.forEach(function(r){var s=el('span',r.charAt(0)==='!'?'prat':null);s.textContent=r.replace(/^!/,'');rf.append(s);});c.append(rf);}
+    var ul=el('ul');b.pts.forEach(function(x){var li=el('li');li.textContent=x;ul.append(li);});c.append(ul);
+    var w=el('div','when');c.append(w);
+    if(b.ev){var EV='https://forms.gle/fXRAdnxwB8XKJwEE8';var ev=el('div','eval');var q=el('div','qr',document.querySelector('#qr-overlay .qrbig').innerHTML);q.title='Afficher en grand';
+      q.onclick=function(){document.getElementById('qr-overlay').hidden=false;};
+      ev.append(q,el('div',null,'<a class="go" href="'+EV+'" target="_blank" rel="noopener">Répondre au questionnaire</a><div class="url">forms.gle/fXRAdnxwB8XKJwEE8</div><div class="url">Cliquer sur le QR code pour l\'agrandir</div>'));c.append(ev);}
+    if(b.tip)c.append(el('div','tip',b.tip));
+    if(b.prompts){var pw=el('div','ex','<b>Consignes à donner à l\'IA (à copier)</b>');b.prompts.forEach(function(pr){var d=el('div','prompt');var cp=el('button','btn','Copier');cp.type='button';
+      cp.onclick=function(){var t=pr[1];function ok(){cp.textContent='Copié ✓';setTimeout(function(){cp.textContent='Copier';},1500);}
+        if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){});}else{var ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}ta.remove();}};
+      d.append(cp);var lb=el('strong');lb.textContent=pr[0]+' : ';lb.style.fontStyle='normal';d.append(lb,document.createTextNode('« '+pr[1]+' »'));pw.append(d);});
+      pw.append(el('div',null,'<span style="font-size:12.5px;color:var(--muted)">Outil : <a href="https://chat.mistral.ai" target="_blank" rel="noopener">chat.mistral.ai</a> (compte gratuit nécessaire) ou l\'assistant IA proposé sur votre poste.</span>'));c.append(pw);}
+    var ex=null;
+    if(b.levels){ex=el('div','ex levels');b.levels.forEach(function(L){var h=el('b');h.textContent=L[0];ex.append(h);var ol=el('ol');L[1].forEach(function(x){var li=el('li');li.textContent=x;ol.append(li);});ex.append(ol);
+        });
+      ex.prepend(el('p','lvnote','Les consignes figurent aussi dans le document, en commentaires. Avancez à votre rythme : un niveau terminé, comparez avec le corrigé (chaque commentaire indique son niveau), puis passez au suivant.'));ex.hidden=true;
+      var tg=el('button','btn exbtn','Voir l\'exercice ▾');tg.type='button';tg.setAttribute('aria-expanded','false');
+      (function(ex,tg){tg.onclick=function(){var open=ex.hidden;ex.hidden=!open;tg.setAttribute('aria-expanded',String(open));tg.textContent=open?'Masquer l\'exercice ▴':'Voir l\'exercice ▾';};})(ex,tg);
+      c.append(tg,ex);}
+    if(b.ex){ex=el('div','ex','<b>Exercices</b>');var ol=el('ol');b.ex.forEach(function(x){var li=el('li');li.textContent=x;ol.append(li);});ex.append(ol);ex.hidden=true;
+      var tg=el('button','btn exbtn','Voir l\'exercice ▾');tg.type='button';tg.setAttribute('aria-expanded','false');
+      (function(ex,tg){tg.onclick=function(){var open=ex.hidden;ex.hidden=!open;tg.setAttribute('aria-expanded',String(open));tg.textContent=open?'Masquer l\'exercice ▴':'Voir l\'exercice ▾';};})(ex,tg);
+      c.append(tg,ex);}
+    if(b.files){var f=el('div','file','Fichiers :');b.files.forEach(function(x){var a=el('a');a.href=D+x[0];a.textContent=x[0];a.setAttribute('download','');f.append(a);});
+      if(CORR[b.id]){var a2=el('a','corr');a2.href='Corriges/'+CORR[b.id];a2.textContent='Corrigé';a2.title=CORR[b.id];a2.setAttribute('download','');f.append(a2);}c.append(f);}
+    return {c:c,cb:cb,w:w,ex:ex};
+}
+DAYS.forEach(function(dy){
+  plan.append(el('div','daylabel',dy.l+' <small>découpage indicatif</small>'));
+  var dc=el('div','daycols');plan.append(dc);
+  BLOCS.filter(function(b){return dy.h.indexOf(b.half)>-1;}).forEach(function(b,idx){
+    var n=makeBloc(b,true);dc.append(n.c);nodes[b.id]=n;
+  });
+});
+function renderProg(){
+  var done=0;
+  PROG.forEach(function(b){var v=state.blocks[b.id],n=nodes[b.id];n.cb.checked=!!v;n.c.classList.toggle('seen',!!v);if(v)done++;
+    if(v){var d=new Date(v.at);n.w.textContent='✓ vu le '+d.toLocaleDateString('fr-FR')+' à '+d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0');}else n.w.textContent='';});
+  var p=Math.round(done/PROG.length*100);
+  document.getElementById('bar-all').style.width=p+'%';document.getElementById('pct').textContent=p+' %';
+  document.getElementById('pct-n').textContent='('+done+' / '+PROG.length+' blocs)';document.getElementById('c-prog').textContent=done+'/'+PROG.length;
+  HALVES.forEach(function(h){var bs=BLOCS.filter(function(b){return b.half===h.k;});var n=bs.filter(function(b){return state.blocks[b.id];}).length;
+    document.getElementById('hbar-'+h.k).style.width=Math.round(n/bs.length*100)+'%';document.getElementById('hcnt-'+h.k).textContent=n+'/'+bs.length+' blocs';});
+}
+BLOCS.forEach(function(b){var zone=b.half==='bonus'?'bonus-zone':b.half==='bilan'?'bilan-zone':null;if(!zone)return;
+  var n=makeBloc(b,false);document.getElementById(zone).append(n.c);
+  if(n.ex){n.ex.hidden=false;var tg=n.c.querySelector('.exbtn');if(tg){tg.setAttribute('aria-expanded','true');tg.textContent='Masquer l\'exercice ▴';}}});
+renderProg();
+
+/* même hauteur de base pour tous les blocs (exercices repliés) */
+function equalize(){var ids=Object.keys(nodes),max=0;
+  ids.forEach(function(k){nodes[k].c.style.minHeight='';});
+  if(window.innerWidth<=700)return;
+  ids.forEach(function(k){var n=nodes[k],h=n.c.offsetHeight-((n.ex&&!n.ex.hidden)?n.ex.offsetHeight:0);if(h>max)max=h;});
+  ids.forEach(function(k){nodes[k].c.style.minHeight=max+'px';});}
+equalize();window.addEventListener('resize',equalize);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(equalize);
+
+document.getElementById('qr-overlay').onclick=function(){this.hidden=true;};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('qr-overlay').hidden=true;});
+
+
+/* onglets */
+var tabs=[].slice.call(document.querySelectorAll('.tab'));
+function show(t){tabs.forEach(function(b){var on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on;});try{localStorage.setItem(KEY+'-tab',t.id);}catch(e){}if(t.id==='tab-prog'&&typeof equalize==='function')equalize();}
+[].forEach.call(document.querySelectorAll('a.goto'),function(a){a.onclick=function(e){e.preventDefault();var t=document.getElementById(a.dataset.tab);show(t);t.focus();window.scrollTo(0,0);};});
+tabs.forEach(function(b,i){b.onclick=function(){show(b);};b.onkeydown=function(e){var j=null;if(e.key==='ArrowRight')j=(i+1)%tabs.length;if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;if(j!==null){tabs[j].focus();show(tabs[j]);}};});
+try{var lt=localStorage.getItem(KEY+'-tab');if(lt&&document.getElementById(lt))show(document.getElementById(lt));}catch(e){}
+
+/* raccourcis Excel (Windows, Excel en français) */
+function kbdHtml(s){return s.split(' / ').map(function(alt){return alt.split('+').map(function(x){return '<kbd>'+x+'</kbd>';}).join('<span class="plus">+</span>');}).join(' <span class="muted">ou</span> ');}
+var KBD=[
+ ["Indispensables",[
+  ["Fichier",[
+   ["Ctrl+S","Enregistrer","Sauvegarder son classeur régulièrement pendant la saisie"],
+   ["Ctrl+P","Imprimer","Ouvrir l'aperçu avant impression d'un tableau"],
+   ["Win+E","Ouvrir l'Explorateur de fichiers","Retrouver le dossier où enregistrer ou ranger son classeur"]]],
+  ["Édition",[
+   ["Ctrl+C","Copier","Dupliquer une cellule ou une formule avant de la coller ailleurs"],
+   ["Ctrl+V","Coller","Insérer une donnée copiée dans une nouvelle cellule"],
+   ["Ctrl+X","Couper","Déplacer une plage de cellules sans la dupliquer"],
+   ["Ctrl+Z","Annuler","Corriger immédiatement une erreur de frappe"],
+   ["Ctrl+Y","Rétablir","Réappliquer une action annulée par erreur"],
+   ["Échap","Annuler la saisie en cours","Sortir d'une cellule sans valider la modification"]]]]],
+ ["Pratiques",[
+  ["Se déplacer",[
+   ["Ctrl+↑↓←→","Sauter à la dernière cellule remplie","Atteindre le bas d'une liste de 2 000 lignes en un geste"],
+   ["Ctrl+Origine","Revenir en A1","Retrouver le début de la feuille après une longue saisie"],
+   ["Ctrl+Fin","Aller à la dernière cellule utilisée","Vérifier l'étendue réelle d'un tableau de données"]]],
+  ["Sélectionner",[
+   ["Ctrl+A","Sélectionner tout","Mettre en forme l'ensemble du tableau en une fois"],
+   ["Ctrl+*","Sélectionner tout le tableau","Sélectionner un tableau, en-têtes compris, avant de le mettre en forme (* du pavé numérique)"],
+   ["Ctrl+Maj+↑↓←→","Sélectionner jusqu'à la dernière cellule remplie","Sélectionner une colonne de valeurs sans la souris"]]],
+  ["Corriger",[
+   ["F2","Modifier la cellule active","Corriger une formule sans tout retaper"],
+   ["Ctrl+H","Rechercher et remplacer","Corriger en une fois une faute répétée dans tout le tableau"],
+   ["Alt+F4","Fermer la fenêtre active","Fermer Excel en fin de séance (il propose d'enregistrer)"]]]]],
+ ["Avancés",[
+  ["Formules",[
+   ["F4","Figer une référence ($)","Curseur dans la formule, sur la référence : verrouille un taux de TVA avant de la recopier"],
+   ["Alt+=","Somme automatique","Totaliser une colonne de chiffres en un raccourci"],
+   ["Ctrl+;","Insérer la date du jour","Horodater une ligne de saisie"]]],
+  ["Listes et saisie",[
+   ["Ctrl+L","Convertir en tableau structuré","Activer filtres et mise en forme automatiques sur une liste"],
+   ["Ctrl+Maj+L","Activer / désactiver les filtres","Filtrer rapidement une liste"],
+   ["Alt+Entrée","Saut de ligne dans la cellule","Écrire un texte sur deux lignes dans une seule cellule"]]]]]
+];
+var kb=document.querySelector('#kbd-table tbody'),rows=[],lvl='all';
+KBD.forEach(function(L,li){
+  var lh=el('tr','lvl');var lc=el('td','cat',L[0]);lc.colSpan=3;lh.append(lc);kb.append(lh);var lvlg={head:lh,lvl:li,groups:[]};
+  L[1].forEach(function(g){
+    var cat=el('tr');var c=el('td','cat',g[0]);c.colSpan=3;c.style.textTransform='none';cat.append(c);kb.append(cat);var grp={head:cat,items:[]};
+    g[1].forEach(function(r){var tr=el('tr');tr.append(el('td','k',kbdHtml(r[0])));var f=el('td');f.textContent=r[1];var x=el('td');x.textContent=r[2];tr.append(f,x);kb.append(tr);
+      grp.items.push({tr:tr,txt:(r[0]+' '+r[1]+' '+r[2])});});
+    lvlg.groups.push(grp);});
+  rows.push(lvlg);
+});
+var empty=el('tr');var ec=el('td','empty','Aucun raccourci ne correspond.');ec.colSpan=3;empty.append(ec);kb.append(empty);
+function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
+function filt(){var q=norm(document.getElementById('kbd-search').value.trim()),n=0,all=0;
+  rows.forEach(function(L){var anyL=false,lvlOn=(lvl==='all'||String(L.lvl)===lvl);
+    L.groups.forEach(function(g){var any=false;g.items.forEach(function(it){all++;var ok=lvlOn&&(!q||norm(it.txt).indexOf(q)>-1);it.tr.hidden=!ok;if(ok){any=true;n++;}});g.head.hidden=!any;if(any)anyL=true;});
+    L.head.hidden=!anyL;});
+  empty.hidden=n>0;document.getElementById('kbd-count').textContent=n+' raccourci'+(n>1?'s':'');}
+document.getElementById('kbd-search').oninput=filt;
+[].forEach.call(document.querySelectorAll('[data-lvl]'),function(b){b.onclick=function(){lvl=b.getAttribute('data-lvl');[].forEach.call(document.querySelectorAll('[data-lvl]'),function(x){x.setAttribute('aria-pressed',String(x===b));});filt();};});
+filt();
+
+/* réinitialisation */
+[].forEach.call(document.querySelectorAll('[data-reset]'),function(b){b.onclick=function(){
+  var w=b.getAttribute('data-reset');
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';var old=b.textContent;b.textContent='Cliquer à nouveau pour confirmer';setTimeout(function(){b.dataset.armed='';b.textContent=old;},3000);return;}
+  state.blocks={};renderProg();
+  save();b.dataset.armed='';b.textContent='Réinitialiser la progression';};});
+})();
+</script>
+</body>
+</html>

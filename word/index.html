@@ -93,14 +93,6 @@ body.show-corr .corr-all{display:inline-block}
 .dlpdf:hover{background:var(--accent-soft)}
 body.show-corr .file a.corr{display:inline-block}
 .hdr-right{display:flex;align-items:center;gap:14px}
-.sw{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none;opacity:.75}
-.sw:hover{opacity:1}
-.sw input{position:absolute;opacity:0;width:1px;height:1px}
-.sw .track{width:28px;height:16px;border-radius:9px;background:var(--line);position:relative;transition:background .2s}
-.sw .track::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--card);transition:transform .2s}
-.sw input:checked+.track{background:var(--dl)}
-.sw input:checked+.track::after{transform:translateX(12px)}
-.sw input:focus-visible+.track{outline:2px solid var(--accent);outline-offset:2px}
 .daylabel{font-weight:700;font-size:15px;margin:8px 0 0;color:var(--muted);display:flex;align-items:baseline;gap:10px}
 .daylabel small{font-weight:600;font-size:12px}
 .bloc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;transition:border-color .2s,background .2s}
@@ -146,7 +138,7 @@ td.empty{text-align:center;color:var(--muted)}
 @media print{.tabs,.toolbar .btn{display:none}.panel[hidden]{display:block}section,.card{break-inside:avoid}.progress-wrap{position:static}body{background:#fff}}
 </style>
 </head>
-<body>
+<body class="show-corr">
 <main>
 <header>
   <div class="brand">
@@ -157,7 +149,6 @@ td.empty{text-align:center;color:var(--muted)}
   </div>
   <div class="hdr-right">
     <a class="btn corr-all" href="Corriges/Corriges_Word.zip" download title="Tous les corrigés en un fichier .zip">⬇ Tous les corrigés</a>
-    <label class="sw" title="Afficher ou masquer les corrigés"><input type="checkbox" id="corr-sw"><span class="track"></span>Corrigés</label>
     <button class="btn" id="theme" type="button" title="Basculer entre le mode clair et le mode sombre">◐ Clair / sombre</button>
   </div>
 </header>
@@ -678,11 +669,6 @@ equalize();window.addEventListener('resize',equalize);if(document.fonts&&documen
 document.getElementById('qr-overlay').onclick=function(){this.hidden=true;};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('qr-overlay').hidden=true;});
 
-/* interrupteur des corrigés */
-var sw=document.getElementById('corr-sw');
-try{sw.checked=localStorage.getItem(KEY+'-corr')==='1';}catch(e){}
-function applyCorr(){document.body.classList.toggle('show-corr',sw.checked);try{localStorage.setItem(KEY+'-corr',sw.checked?'1':'0');}catch(e){}}
-sw.onchange=applyCorr;applyCorr();
 
 /* onglets */
 var tabs=[].slice.call(document.querySelectorAll('.tab'));
