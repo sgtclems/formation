@@ -6,9 +6,9 @@
 <title>Les bases d'Excel</title>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("formation-theme")||"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 <style>
-:root{--dl:#c2410c;--dl-soft:#ffedd5;--bg:#f5f7fb;--card:#fff;--ink:#1f2328;--muted:#5f6670;--line:#d6dbe5;--accent:#2b579a;--accent-2:#3d6fc0;--accent-soft:#e4ecf8;--warn:#9a5b00;--warn-soft:#fdf1dc;--ok:#1d6f42;--ok-soft:#e3f1e8;}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dl:#fb923c;--dl-soft:#3a2412;--bg:#15181d;--card:#1e2228;--ink:#e8e6e1;--muted:#a3a8ae;--line:#333a44;--accent:#7fa8e8;--accent-2:#6b97dc;--accent-soft:#1c2a40;--warn:#f0b35a;--warn-soft:#3a2c14;--ok:#5cc98a;--ok-soft:#1c3326;}}
-:root[data-theme="dark"]{--dl:#fb923c;--dl-soft:#3a2412;--bg:#15181d;--card:#1e2228;--ink:#e8e6e1;--muted:#a3a8ae;--line:#333a44;--accent:#7fa8e8;--accent-2:#6b97dc;--accent-soft:#1c2a40;--warn:#f0b35a;--warn-soft:#3a2c14;--ok:#5cc98a;--ok-soft:#1c3326;}
+:root{--dl:#c2410c;--dl-soft:#ffedd5;--bg:#f5f7fb;--card:#fff;--ink:#1f2328;--muted:#5f6670;--line:#d6dbe5;--accent:#107c41;--accent-2:#21a366;--accent-soft:#e2f2e8;--warn:#9a5b00;--warn-soft:#fdf1dc;--ok:#1d6f42;--ok-soft:#e3f1e8;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dl:#fb923c;--dl-soft:#3a2412;--bg:#15181d;--card:#1e2228;--ink:#e8e6e1;--muted:#a3a8ae;--line:#333a44;--accent:#3fb871;--accent-2:#1e8c4e;--accent-soft:#15291e;--warn:#f0b35a;--warn-soft:#3a2c14;--ok:#5cc98a;--ok-soft:#1c3326;}}
+:root[data-theme="dark"]{--dl:#fb923c;--dl-soft:#3a2412;--bg:#15181d;--card:#1e2228;--ink:#e8e6e1;--muted:#a3a8ae;--line:#333a44;--accent:#3fb871;--accent-2:#1e8c4e;--accent-soft:#15291e;--warn:#f0b35a;--warn-soft:#3a2c14;--ok:#5cc98a;--ok-soft:#1c3326;}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Calibri,system-ui,sans-serif}
 main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
@@ -86,9 +86,6 @@ body.show-corr .ex.levels a.lvcorr{display:inline-block}
 .overlay p{color:#fff;font:600 20px/1.3 "Segoe UI",sans-serif;margin:0;text-align:center}
 .bloc .exbtn~.file{margin-top:0}
 .file a.corr{display:none}
-.corr-all{display:none;text-decoration:none;color:var(--dl);border-color:var(--dl);font-size:12.5px;padding:5px 10px}
-body.show-corr .corr-all{display:inline-block}
-.corr-all:hover{background:var(--dl-soft)}
 .dlpdf{text-decoration:none;color:var(--accent);border-color:var(--accent)}
 .dlpdf:hover{background:var(--accent-soft)}
 body.show-corr .file a.corr{display:inline-block}
@@ -148,7 +145,6 @@ td.empty{text-align:center;color:var(--muted)}
     <div class="sub">Niveau 1 (débutant) · 2 jours · Intervenant : Sébastien CLÉMENT</div>
   </div>
   <div class="hdr-right">
-    <a class="btn corr-all" href="Corriges/Corriges_Excel.xlsx" download title="Tous les corrigés réunis dans un seul classeur">⬇ Tous les corrigés</a>
     <button class="btn" id="theme" type="button" title="Basculer entre le mode clair et le mode sombre">◐ Clair / sombre</button>
   </div>
 </header>
